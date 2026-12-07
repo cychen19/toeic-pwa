@@ -1,0 +1,26 @@
+{
+  "name": "TOEIC 商務單字離線記憶",
+  "short_name": "TOEIC 單字",
+  "description": "專為 iOS Safari 設計、100% 離線運作的多益高頻商務單字 SRS 閃卡與 Part 5 模擬測驗 PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

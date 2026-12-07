@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TOEIC 單字">
+  <meta name="theme-color" content="#0b1120" id="theme-color-meta">
+  <meta name="format-detection" content="telephone=no">
+  <title>TOEIC 商務單字離線記憶</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- ================= HOME VIEW ================= -->
+    <section id="view-home" class="view view-active" aria-label="首頁儀表板">
+      <header class="top-bar">
+        <div class="brand-group">
+          <span class="brand-badge">TOEIC</span>
+          <div>
+            <h1 class="brand-title">商務單字 PWA</h1>
+            <p class="brand-sub" id="network-status-text">離線就緒檢查中...</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="btn-home-theme" aria-label="切換深淺色主題" title="切換主題">
+          <span id="home-theme-icon">☀️</span>
+        </button>
+      </header>
+
+      <main class="home-content">
+        <div class="stats-grid">
+          <div class="stat-card stat-card-accent">
+            <span class="stat-label">今日待複習</span>
+            <strong class="stat-value" id="stat-due-count">0</strong>
+            <span class="stat-hint" id="stat-due-sub">含新字與到期複習</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">已熟練字數</span>
+            <strong class="stat-value"><span id="stat-mastered-count">0</span><small> / <span id="stat-total-count">50</span></small></strong>
+            <div class="mini-progress">
+              <div class="mini-progress-fill" id="stat-mastered-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cache-banner" id="home-cache-banner">
+          <div class="cache-banner-row">
+            <div>
+              <div class="cache-title">離線音檔快取狀態</div>
+              <div class="cache-desc" id="home-cache-status">檢查中...</div>
+            </div>
+            <button type="button" class="btn-chip" id="btn-home-download-audio">一鍵快取</button>
+          </div>
+          <div class="progress-track hidden" id="home-cache-progress-wrap">
+            <div class="progress-fill" id="home-cache-progress-bar" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="thumb-spacer"></div>
+
+        <!-- Bottom-weighted one-handed navigation zone -->
+        <nav class="home-nav-grid" aria-label="主要學習入口">
+          <button type="button" class="entry-card entry-primary" id="btn-go-flashcard">
+            <div class="entry-icon">⚡</div>
+            <div class="entry-body">
+              <span class="entry-title">開始閃卡記憶</span>
+              <span class="entry-sub">SM-2 間隔重複・四國口音</span>
+            </div>
+            <span class="entry-pill" id="home-flashcard-badge">0</span>
+          </button>
+
+          <button type="button" class="entry-card entry-secondary" id="btn-go-part5">
+            <div class="entry-icon">📝</div>
+            <div class="entry-body">
+              <span class="entry-title">Part 5 克漏字測驗</span>
+              <span class="entry-sub">錯題優先・即時解析朗讀</span>
+            </div>
+            <span class="entry-arrow">›</span>
+          </button>
+
+          <div class="entry-row-two">
+            <button type="button" class="entry-card entry-compact" id="btn-go-vocab">
+              <div class="entry-icon">📚</div>
+              <span class="entry-title">分類單字總覽</span>
+              <span class="entry-sub">5 大主題 50 字</span>
+            </button>
+
+            <button type="button" class="entry-card entry-compact" id="btn-go-settings">
+              <div class="entry-icon">⚙️</div>
+              <span class="entry-title">設定與備份</span>
+              <span class="entry-sub">離線快取・JSON</span>
+            </button>
+          </div>
+        </nav>
+      </main>
+    </section>
+
+    <!-- ================= FLASHCARD VIEW ================= -->
+    <section id="view-flashcard" class="view" aria-label="閃卡記憶模式">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-back="home">← 返回</button>
+        <div class="top-center">
+          <span class="top-title" id="fc-progress-text">0 / 0</span>
+          <span class="top-sub" id="fc-requeue-badge"></span>
+        </div>
+        <button type="button" class="btn-pill-toggle" id="btn-blind-toggle" aria-pressed="false">
+          盲聽：關
+        </button>
+      </header>
+
+      <main class="fc-stage" id="fc-stage">
+        <!-- Active Card -->
+        <div class="flashcard" id="flashcard-card" role="button" tabindex="0" aria-label="點擊翻轉單字卡">
+          <div class="fc-meta-row">
+            <span class="tag-category" id="fc-category">分類</span>
+            <span class="accent-badge" id="fc-accent">US</span>
+          </div>
+
+          <!-- Front Side -->
+          <div id="fc-front" class="fc-front">
+            <div id="fc-front-normal" class="fc-word-block">
+              <div class="fc-word" id="fc-word">implement</div>
+              <div class="fc-sub-row">
+                <span class="fc-pos" id="fc-pos">v.</span>
+                <span class="fc-phonetic" id="fc-phonetic">/ˈɪm.plə.ment/</span>
+              </div>
+            </div>
+
+            <div id="fc-front-blind" class="fc-blind-block hidden">
+              <div class="blind-icon">🎧</div>
+              <div class="blind-title">盲聽模式進行中</div>
+              <p class="blind-desc">請先點下方按鈕聆聽單字或例句發音，想好意思後再點卡片揭曉</p>
+            </div>
+
+            <div class="fc-tap-hint">點擊卡片翻面查看商務釋義與搭配詞</div>
+          </div>
+
+          <!-- Back Side -->
+          <div id="fc-back" class="fc-back hidden">
+            <div class="fc-back-header">
+              <span class="fc-back-word" id="fc-back-word">implement</span>
+              <span class="fc-pos" id="fc-back-pos">v.</span>
+              <span class="fc-phonetic" id="fc-back-phonetic">/ˈɪm.plə.ment/</span>
+            </div>
+
+            <div class="fc-meaning" id="fc-meaning">實施、執行</div>
+
+            <div class="fc-section">
+              <div class="fc-section-label">高頻商務搭配詞</div>
+              <ul class="fc-list" id="fc-collocations"></ul>
+            </div>
+
+            <div class="fc-section">
+              <div class="fc-section-label">多益易混淆字對照</div>
+              <ul class="fc-list" id="fc-confusables"></ul>
+            </div>
+
+            <div class="fc-section fc-example-box">
+              <div class="fc-section-label">商務例句</div>
+              <p class="fc-example-en" id="fc-example-en"></p>
+              <p class="fc-example-zh" id="fc-example-zh"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Waiting for 5-min requeue or Session Complete -->
+        <div id="fc-empty-state" class="empty-card hidden">
+          <div class="empty-icon" id="fc-empty-icon">🎉</div>
+          <h2 class="empty-title" id="fc-empty-title">今日待複習已完成！</h2>
+          <p class="empty-desc" id="fc-empty-desc">所有到期單字皆已複習完畢。</p>
+          <div class="empty-actions" id="fc-empty-actions"></div>
+        </div>
+      </main>
+
+      <!-- Thumb-reachable bottom controls -->
+      <footer class="bottom-dock" id="fc-dock">
+        <div class="audio-controls-row">
+          <button type="button" class="btn-audio" id="btn-fc-play-word">
+            <span>🔊</span> 播單字
+          </button>
+          <button type="button" class="btn-audio" id="btn-fc-play-example">
+            <span>🎧</span> 播例句
+          </button>
+        </div>
+
+        <div id="fc-flip-wrap">
+          <button type="button" class="btn-primary-large" id="btn-fc-flip">翻面看解析</button>
+        </div>
+
+        <div id="fc-rating-wrap" class="rating-row hidden">
+          <button type="button" class="btn-rate btn-rate-again" data-rate="again">
+            <span class="rate-title">忘記</span>
+            <span class="rate-sub">5 分鐘後</span>
+          </button>
+          <button type="button" class="btn-rate btn-rate-hard" data-rate="hard">
+            <span class="rate-title">想一下</span>
+            <span class="rate-sub">1 天後</span>
+          </button>
+          <button type="button" class="btn-rate btn-rate-easy" data-rate="easy">
+            <span class="rate-title">秒答</span>
+            <span class="rate-sub" id="fc-easy-interval">1 天後</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================= PART 5 QUIZ VIEW ================= -->
+    <section id="view-part5" class="view" aria-label="Part 5 模擬測驗">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-back="home">← 返回</button>
+        <div class="top-center">
+          <span class="top-title" id="p5-progress-text">1 / 10</span>
+          <span class="top-sub" id="p5-score-text">答對 0</span>
+        </div>
+        <button type="button" class="btn-pill-toggle" id="btn-p5-mode" title="切換抽題策略">
+          錯題優先
+        </button>
+      </header>
+
+      <main class="p5-stage">
+        <div id="p5-quiz-card" class="p5-card">
+          <div class="fc-meta-row">
+            <span class="tag-category" id="p5-category">分類</span>
+            <div class="meta-right">
+              <span class="wrong-pill hidden" id="p5-wrong-pill">曾錯 0 次</span>
+              <span class="accent-badge" id="p5-accent">US</span>
+            </div>
+          </div>
+
+          <p class="p5-question" id="p5-question"></p>
+
+          <div id="p5-feedback" class="p5-feedback hidden">
+            <div class="p5-feedback-status" id="p5-feedback-status"></div>
+            <p class="p5-explanation" id="p5-explanation"></p>
+            <p class="p5-translation" id="p5-translation"></p>
+            <div class="p5-word-recap" id="p5-word-recap"></div>
+          </div>
+        </div>
+
+        <div id="p5-summary" class="empty-card hidden">
+          <div class="empty-icon">🏆</div>
+          <h2 class="empty-title" id="p5-summary-title">測驗完成！</h2>
+          <p class="empty-desc" id="p5-summary-desc"></p>
+          <div id="p5-missed-list" class="missed-list"></div>
+          <div class="empty-actions">
+            <button type="button" class="btn-primary-large" id="btn-p5-restart">再測 10 題</button>
+            <button type="button" class="btn-secondary-large" id="btn-p5-to-flashcard">去閃卡複習錯題</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Thumb-reachable options & next bar -->
+      <footer class="bottom-dock" id="p5-dock">
+        <div class="p5-options" id="p5-options"></div>
+        <div class="p5-next-row hidden" id="p5-next-row">
+          <button type="button" class="btn-audio" id="btn-p5-replay">🔊 重播例句</button>
+          <button type="button" class="btn-primary-large" id="btn-p5-next">下一題 →</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================= VOCAB OVERVIEW VIEW ================= -->
+    <section id="view-vocab" class="view" aria-label="分類單字總覽">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-back="home">← 返回</button>
+        <div class="top-center">
+          <span class="top-title">分類單字總覽</span>
+          <span class="top-sub" id="vocab-count-sub">共 50 字</span>
+        </div>
+        <div class="top-placeholder"></div>
+      </header>
+
+      <div class="vocab-toolbar">
+        <input
+          type="search"
+          id="vocab-search"
+          class="search-input"
+          placeholder="搜尋英文單字或中文商務釋義..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        >
+        <div class="chip-scroller" id="vocab-category-chips"></div>
+      </div>
+
+      <main class="vocab-list" id="vocab-list"></main>
+    </section>
+
+    <!-- ================= SETTINGS & BACKUP VIEW ================= -->
+    <section id="view-settings" class="view" aria-label="設定與備份">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-back="home">← 返回</button>
+        <div class="top-center">
+          <span class="top-title">設定與備份</span>
+        </div>
+        <div class="top-placeholder"></div>
+      </header>
+
+      <main class="settings-content">
+        <!-- Theme -->
+        <div class="settings-card">
+          <div class="settings-row">
+            <div>
+              <h2 class="settings-title">介面主題</h2>
+              <p class="settings-desc">預設為高對比護眼深色模式</p>
+            </div>
+            <button type="button" class="btn-chip" id="btn-settings-theme">切換淺色</button>
+          </div>
+        </div>
+
+        <!-- Offline Audio Cache -->
+        <div class="settings-card">
+          <h2 class="settings-title">離線音檔快取（100% 斷網可用）</h2>
+          <p class="settings-desc" id="settings-cache-status">正在檢查快取狀態...</p>
+          <div class="progress-track">
+            <div class="progress-fill" id="settings-cache-bar" style="width: 0%;"></div>
+          </div>
+          <div class="settings-btn-group">
+            <button type="button" class="btn-primary-large" id="btn-download-all-audio">
+              一鍵下載全部離線音檔
+            </button>
+            <button type="button" class="btn-secondary-large" id="btn-recheck-cache">
+              重新檢查快取數量
+            </button>
+          </div>
+        </div>
+
+        <!-- Storage Persistence -->
+        <div class="settings-card">
+          <div class="settings-row">
+            <div>
+              <h2 class="settings-title">IndexedDB 持久化保護</h2>
+              <p class="settings-desc" id="settings-persist-status">檢查中...</p>
+            </div>
+            <span class="status-dot" id="settings-persist-badge">--</span>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="settings-card">
+          <h2 class="settings-title">學習進度備份與還原</h2>
+          <p class="settings-desc">建議定期匯出 JSON 備份，防止 iOS 長期未使用自動清理網站資料。</p>
+          <div class="settings-btn-row">
+            <button type="button" class="btn-secondary-large" id="btn-copy-json">一鍵複製 JSON</button>
+            <button type="button" class="btn-secondary-large" id="btn-download-json">下載 .json 檔</button>
+          </div>
+
+          <label class="import-label" for="import-json-text">貼上備份 JSON 還原進度：</label>
+          <textarea
+            id="import-json-text"
+            class="json-textarea"
+            rows="4"
+            placeholder='{"version":1,"progress":{...}}'
+          ></textarea>
+
+          <div class="settings-btn-row">
+            <button type="button" class="btn-primary-large" id="btn-import-paste">還原貼上的 JSON</button>
+            <label class="btn-secondary-large file-btn">
+              匯入 .json 檔
+              <input type="file" id="input-import-file" accept=".json,application/json" hidden>
+            </label>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="settings-card settings-danger">
+          <h2 class="settings-title">重置學習進度</h2>
+          <p class="settings-desc">將清除所有單字的熟練度、複習排程與錯題紀錄（不影響已快取音檔）。</p>
+          <button type="button" class="btn-danger-large" id="btn-reset-progress">重置所有學習進度</button>
+        </div>
+      </main>
+    </section>
+
+    <!-- ================= VOCAB DETAIL BOTTOM SHEET ================= -->
+    <div id="detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-word">
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <div class="modal-word-row">
+              <h2 id="modal-word" class="modal-word"></h2>
+              <span id="modal-pos" class="fc-pos"></span>
+              <span id="modal-accent" class="accent-badge">US</span>
+            </div>
+            <div id="modal-phonetic" class="fc-phonetic"></div>
+          </div>
+          <button type="button" class="icon-btn" id="btn-close-modal" aria-label="關閉">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="fc-meaning" id="modal-meaning"></div>
+          <div class="modal-srs-info" id="modal-srs-info"></div>
+
+          <div class="fc-section">
+            <div class="fc-section-label">高頻商務搭配詞</div>
+            <ul class="fc-list" id="modal-collocations"></ul>
+          </div>
+
+          <div class="fc-section">
+            <div class="fc-section-label">多益易混淆字對照</div>
+            <ul class="fc-list" id="modal-confusables"></ul>
+          </div>
+
+          <div class="fc-section fc-example-box">
+            <div class="fc-section-label">商務例句</div>
+            <p class="fc-example-en" id="modal-example-en"></p>
+            <p class="fc-example-zh" id="modal-example-zh"></p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-audio" id="btn-modal-play-word">🔊 播單字</button>
+          <button type="button" class="btn-audio" id="btn-modal-play-example">🎧 播例句</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="./db.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

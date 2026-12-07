@@ -1,0 +1,1491 @@
+[
+  {
+    "id": "toeic_001",
+    "word": "implement",
+    "pos": "v.",
+    "phonetic": "/ˈɪm.plə.ment/",
+    "category": "辦公室與會議",
+    "meaning_zh": "實施、執行（政策、計畫或系統）",
+    "collocations": [
+      { "en": "implement a new policy", "zh": "實施新政策" },
+      { "en": "implement cost-cutting measures", "zh": "執行削減成本措施" }
+    ],
+    "confusables": [
+      { "word": "complement", "diff_zh": "complement 是「補充、相輔相成」，implement 才是「實施、執行」。" },
+      { "word": "supplement", "diff_zh": "supplement 指「增補、額外補充（文件或營養）」。" }
+    ],
+    "example_en": "The management team plans to implement the new attendance policy starting next Monday.",
+    "example_zh": "管理團隊計畫自下週一開始實施新的出勤政策。",
+    "part5": {
+      "question": "The management team plans to _______ the new attendance policy starting next Monday.",
+      "options": ["implement", "implementation", "implementing", "implemented"],
+      "answer_index": 0,
+      "explanation": "不定詞 to 後面需接原形動詞，故選 implement（實施）；implementation 為名詞。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_001_word.mp3",
+      "example_file": "./audio/toeic_001_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_002",
+    "word": "agenda",
+    "pos": "n.",
+    "phonetic": "/əˈdʒen.də/",
+    "category": "辦公室與會議",
+    "meaning_zh": "會議議程、待辦事項表",
+    "collocations": [
+      { "en": "on the agenda", "zh": "在議程上、列入討論事項" },
+      { "en": "set the meeting agenda", "zh": "排定會議議程" }
+    ],
+    "confusables": [
+      { "word": "itinerary", "diff_zh": "itinerary 是「差旅行程表」，agenda 則是「會議議程」。" },
+      { "word": "minutes", "diff_zh": "minutes 指會後的「會議紀錄」，agenda 是會前的「議程」。" }
+    ],
+    "example_en": "Please review the attached agenda before joining the quarterly strategy meeting.",
+    "example_zh": "請在參加季度策略會議前，先檢閱隨信附上的會議議程。",
+    "part5": {
+      "question": "Please review the attached _______ before joining the quarterly strategy meeting.",
+      "options": ["itinerary", "agenda", "receipt", "inventory"],
+      "answer_index": 1,
+      "explanation": "句意為參加季度策略會議前先檢閱「議程」，故選 agenda；itinerary 為差旅行程。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_002_word.mp3",
+      "example_file": "./audio/toeic_002_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_003",
+    "word": "postpone",
+    "pos": "v.",
+    "phonetic": "/poʊstˈpoʊn/",
+    "category": "辦公室與會議",
+    "meaning_zh": "延後、推遲（會議或活動）",
+    "collocations": [
+      { "en": "postpone a meeting until Friday", "zh": "將會議延後至週五" },
+      { "en": "postpone indefinitely", "zh": "無限期延後" }
+    ],
+    "confusables": [
+      { "word": "cancel", "diff_zh": "cancel 是直接「取消」，postpone 是「延後改期」。" },
+      { "word": "prolong", "diff_zh": "prolong 指「拉長持續時間」，而非推遲開始時間。" }
+    ],
+    "example_en": "Due to severe weather conditions, we had to postpone the product briefing until Thursday.",
+    "example_zh": "因天候惡劣，我們不得不將產品簡報延後至週四舉行。",
+    "part5": {
+      "question": "Due to severe weather conditions, we had to _______ the product briefing until Thursday.",
+      "options": ["prolong", "postponement", "postpone", "postponed"],
+      "answer_index": 2,
+      "explanation": "had to 後接原形動詞，且搭配 until Thursday 表示「延後至週四」，故選 postpone。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-WilliamNeural",
+      "word_file": "./audio/toeic_003_word.mp3",
+      "example_file": "./audio/toeic_003_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_004",
+    "word": "mandatory",
+    "pos": "adj.",
+    "phonetic": "/ˈmæn.də.tɔːr.i/",
+    "category": "辦公室與會議",
+    "meaning_zh": "強制的、必須參加／遵守的",
+    "collocations": [
+      { "en": "mandatory training session", "zh": "必修培訓課程" },
+      { "en": "attendance is mandatory", "zh": "必須出席" }
+    ],
+    "confusables": [
+      { "word": "voluntary", "diff_zh": "voluntary 是反義詞「自願的、非強制的」。" },
+      { "word": "complimentary", "diff_zh": "complimentary 是「免費贈送的」，字尾相似常作干擾項。" }
+    ],
+    "example_en": "Attendance at Friday's cybersecurity workshop is mandatory for all full-time employees.",
+    "example_zh": "所有正職員工都必須強制參加週五的資安工作坊。",
+    "part5": {
+      "question": "Attendance at Friday's cybersecurity workshop is _______ for all full-time employees.",
+      "options": ["voluntary", "tentative", "complimentary", "mandatory"],
+      "answer_index": 3,
+      "explanation": "依多益職場語境，資安工作坊通常為全體正職員工「必修／強制參加」，故選 mandatory。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-ClaraNeural",
+      "word_file": "./audio/toeic_004_word.mp3",
+      "example_file": "./audio/toeic_004_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_005",
+    "word": "tentative",
+    "pos": "adj.",
+    "phonetic": "/ˈten.tə.tɪv/",
+    "category": "辦公室與會議",
+    "meaning_zh": "暫定的、尚未最終確定的",
+    "collocations": [
+      { "en": "a tentative schedule", "zh": "暫定時程表" },
+      { "en": "reach a tentative agreement", "zh": "達成初步／暫定協議" }
+    ],
+    "confusables": [
+      { "word": "attentive", "diff_zh": "attentive 是「專心的、體貼周到的」，僅差開頭字母 a。" },
+      { "word": "sensitive", "diff_zh": "sensitive 是「敏感的、機密的」，與暫定無關。" }
+    ],
+    "example_en": "We have drafted a tentative schedule for the annual conference, subject to final approval.",
+    "example_zh": "我們已草擬年度研討會的暫定時程，仍待最終核准。",
+    "part5": {
+      "question": "We have drafted a _______ schedule for the annual conference, subject to final approval.",
+      "options": ["tentative", "attentive", "tentatively", "defective"],
+      "answer_index": 0,
+      "explanation": "空格修飾名詞 schedule 需用形容詞；後文提到仍待最終核准，故選 tentative（暫定的）。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AriaNeural",
+      "word_file": "./audio/toeic_005_word.mp3",
+      "example_file": "./audio/toeic_005_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_006",
+    "word": "notify",
+    "pos": "v.",
+    "phonetic": "/ˈnoʊ.tə.faɪ/",
+    "category": "辦公室與會議",
+    "meaning_zh": "正式通知、告知",
+    "collocations": [
+      { "en": "notify someone in advance", "zh": "事先通知某人" },
+      { "en": "notify the HR department", "zh": "通知人資部門" }
+    ],
+    "confusables": [
+      { "word": "notice", "diff_zh": "notice 作動詞是「注意到」，notify 才是「通知別人」。" },
+      { "word": "modify", "diff_zh": "modify 是「修改、調整」，字尾相同容易看錯。" }
+    ],
+    "example_en": "Employees must notify their direct manager at least two weeks before taking extended leave.",
+    "example_zh": "員工請長假前，必須至少提前兩週通知直屬主管。",
+    "part5": {
+      "question": "Employees must _______ their direct manager at least two weeks before taking extended leave.",
+      "options": ["notice", "notify", "notification", "modify"],
+      "answer_index": 1,
+      "explanation": "助動詞 must 後接原形動詞，且需接人當受詞表示「通知某人」，故選 notify。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-RyanNeural",
+      "word_file": "./audio/toeic_006_word.mp3",
+      "example_file": "./audio/toeic_006_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_007",
+    "word": "submit",
+    "pos": "v.",
+    "phonetic": "/səbˈmɪt/",
+    "category": "辦公室與會議",
+    "meaning_zh": "提交、呈報（文件、申請或報告）",
+    "collocations": [
+      { "en": "submit an expense report", "zh": "提交費用報銷單" },
+      { "en": "submit a proposal by the deadline", "zh": "於期限前提交提案" }
+    ],
+    "confusables": [
+      { "word": "permit", "diff_zh": "permit 是「允許、許可證」，submit 是「提交」。" },
+      { "word": "omit", "diff_zh": "omit 是「省略、遺漏」，字根相似但意思相反。" }
+    ],
+    "example_en": "All department heads are required to submit their quarterly budget proposals by Friday.",
+    "example_zh": "所有部門主管都必須在週五前提交季度預算提案。",
+    "part5": {
+      "question": "All department heads are required to _______ their quarterly budget proposals by Friday.",
+      "options": ["submission", "omit", "submit", "submitting"],
+      "answer_index": 2,
+      "explanation": "be required to 後接原形動詞，搭配 proposals 表示「提交提案」，故選 submit。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-NatashaNeural",
+      "word_file": "./audio/toeic_007_word.mp3",
+      "example_file": "./audio/toeic_007_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_008",
+    "word": "revise",
+    "pos": "v.",
+    "phonetic": "/rɪˈvaɪz/",
+    "category": "辦公室與會議",
+    "meaning_zh": "修訂、修改（合約、草稿或計畫）",
+    "collocations": [
+      { "en": "revise the contract terms", "zh": "修訂合約條款" },
+      { "en": "revise a draft", "zh": "修改草稿" }
+    ],
+    "confusables": [
+      { "word": "advise", "diff_zh": "advise 是「建議、勸告」，revise 是「修訂、修改」。" },
+      { "word": "review", "diff_zh": "review 是「審閱、檢視」，revise 則強調「動手修改內容」。" }
+    ],
+    "example_en": "The legal team asked us to revise the licensing agreement before sending it to the client.",
+    "example_zh": "法務團隊要求我們在寄給客戶前，先修訂授權協議書。",
+    "part5": {
+      "question": "The legal team asked us to _______ the licensing agreement before sending it to the client.",
+      "options": ["revision", "advise", "revised", "revise"],
+      "answer_index": 3,
+      "explanation": "ask someone to 後接原形動詞，搭配協議書表示「修訂內容」，故選 revise。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-LiamNeural",
+      "word_file": "./audio/toeic_008_word.mp3",
+      "example_file": "./audio/toeic_008_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_009",
+    "word": "approve",
+    "pos": "v.",
+    "phonetic": "/əˈpruːv/",
+    "category": "辦公室與會議",
+    "meaning_zh": "核准、批准（預算、請假或方案）",
+    "collocations": [
+      { "en": "approve a budget request", "zh": "核准預算申請" },
+      { "en": "officially approve the design", "zh": "正式核准設計案" }
+    ],
+    "confusables": [
+      { "word": "prove", "diff_zh": "prove 是「證明」，approve 才是「核准、贊成」。" },
+      { "word": "improve", "diff_zh": "improve 是「改善、提升」，與核准不同。" }
+    ],
+    "example_en": "The board of directors will meet tomorrow to approve the proposed expansion plan.",
+    "example_zh": "董事會將於明天開會，核准這項提議中的擴張計畫。",
+    "part5": {
+      "question": "The board of directors will meet tomorrow to _______ the proposed expansion plan.",
+      "options": ["approve", "approval", "approving", "improve"],
+      "answer_index": 0,
+      "explanation": "不定詞 to 表目的，後接原形動詞；董事會針對提案應是「核准」，故選 approve。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_009_word.mp3",
+      "example_file": "./audio/toeic_009_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_010",
+    "word": "distribute",
+    "pos": "v.",
+    "phonetic": "/dɪˈstrɪb.juːt/",
+    "category": "辦公室與會議",
+    "meaning_zh": "分發（講義、手冊）；配送（商品）",
+    "collocations": [
+      { "en": "distribute handouts", "zh": "分發會議講義" },
+      { "en": "distribute products nationwide", "zh": "全國配送產品" }
+    ],
+    "confusables": [
+      { "word": "contribute", "diff_zh": "contribute 是「貢獻、捐贈」，distribute 是「分發、配送」。" },
+      { "word": "attribute", "diff_zh": "attribute (to) 是「歸因於」，字尾同為 -tribute 須留意。" }
+    ],
+    "example_en": "The administrative assistant will distribute copies of the financial report before the presentation.",
+    "example_zh": "行政助理將在簡報開始前分發財務報告的影本。",
+    "part5": {
+      "question": "The administrative assistant will _______ copies of the financial report before the presentation.",
+      "options": ["contribute", "distribute", "distribution", "attribute"],
+      "answer_index": 1,
+      "explanation": "助動詞 will 後接原形動詞，搭配 copies of the report 表示「分發影本」，故選 distribute。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_010_word.mp3",
+      "example_file": "./audio/toeic_010_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_011",
+    "word": "recruit",
+    "pos": "v.",
+    "phonetic": "/rɪˈkruːt/",
+    "category": "人事與職場",
+    "meaning_zh": "招募、徵聘（新員工或人才）",
+    "collocations": [
+      { "en": "recruit experienced engineers", "zh": "招募有經驗的工程師" },
+      { "en": "recruit top talent", "zh": "延攬頂尖人才" }
+    ],
+    "confusables": [
+      { "word": "retire", "diff_zh": "retire 是「退休」，recruit 是「招募新人」。" },
+      { "word": "require", "diff_zh": "require 是「需要、規定」，並非招聘動作。" }
+    ],
+    "example_en": "Our human resources team aims to recruit twenty bilingual software developers this quarter.",
+    "example_zh": "我們的人資團隊目標在本季招募二十名雙語軟體開發人員。",
+    "part5": {
+      "question": "Our human resources team aims to _______ twenty bilingual software developers this quarter.",
+      "options": ["recruitment", "recruiting", "recruit", "retire"],
+      "answer_index": 2,
+      "explanation": "aims to 後接原形動詞，人資團隊的目標為「招募」開發人員，故選 recruit。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-WilliamNeural",
+      "word_file": "./audio/toeic_011_word.mp3",
+      "example_file": "./audio/toeic_011_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_012",
+    "word": "applicant",
+    "pos": "n.",
+    "phonetic": "/ˈæp.lɪ.kənt/",
+    "category": "人事與職場",
+    "meaning_zh": "求職者、申請人",
+    "collocations": [
+      { "en": "job applicant", "zh": "求職者" },
+      { "en": "screen applicants", "zh": "篩選應徵者" }
+    ],
+    "confusables": [
+      { "word": "application", "diff_zh": "application 指「申請書／申請程序」，applicant 才是「申請人」。" },
+      { "word": "applicable", "diff_zh": "applicable 是形容詞「適用的」，多益詞性題常考三者區分。" }
+    ],
+    "example_en": "Every applicant for the senior analyst role must submit two professional references.",
+    "example_zh": "每位應徵資深分析師職位的求職者都必須提交兩份專業推薦函。",
+    "part5": {
+      "question": "Every _______ for the senior analyst role must submit two professional references.",
+      "options": ["application", "applicable", "apply", "applicant"],
+      "answer_index": 3,
+      "explanation": "Every 後接單數可數名詞，且動作主體為「提交推薦函的人」，故選指人的名詞 applicant。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-ClaraNeural",
+      "word_file": "./audio/toeic_012_word.mp3",
+      "example_file": "./audio/toeic_012_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_013",
+    "word": "qualified",
+    "pos": "adj.",
+    "phonetic": "/ˈkwɑː.lə.faɪd/",
+    "category": "人事與職場",
+    "meaning_zh": "具備資格的、勝任的",
+    "collocations": [
+      { "en": "highly qualified candidate", "zh": "極具資格的候選人" },
+      { "en": "be qualified for the position", "zh": "勝任該職位" }
+    ],
+    "confusables": [
+      { "word": "quality", "diff_zh": "quality 是名詞「品質」，qualified 才是「具備資格的」。" },
+      { "word": "quantified", "diff_zh": "quantified 是「量化的」，拼法相近切勿混淆。" }
+    ],
+    "example_en": "We received dozens of resumes from highly qualified candidates with international banking experience.",
+    "example_zh": "我們收到數十份具備國際銀行經驗且極具資格候選人的履歷。",
+    "part5": {
+      "question": "We received dozens of resumes from highly _______ candidates with international banking experience.",
+      "options": ["qualified", "qualify", "qualification", "quality"],
+      "answer_index": 0,
+      "explanation": "副詞 highly 後接形容詞修飾名詞 candidates，故選 qualified（具備資格的）。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AriaNeural",
+      "word_file": "./audio/toeic_013_word.mp3",
+      "example_file": "./audio/toeic_013_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_014",
+    "word": "promote",
+    "pos": "v.",
+    "phonetic": "/prəˈmoʊt/",
+    "category": "人事與職場",
+    "meaning_zh": "晉升、提拔；促銷推廣",
+    "collocations": [
+      { "en": "promote someone to manager", "zh": "將某人晉升為經理" },
+      { "en": "promote a new product line", "zh": "推廣新產品線" }
+    ],
+    "confusables": [
+      { "word": "demote", "diff_zh": "demote 是反義詞「降職」，promote 是「升職、推廣」。" },
+      { "word": "propose", "diff_zh": "propose 是「提議、提案」，與晉升無關。" }
+    ],
+    "example_en": "Senior executives decided to promote Ms. Lin to regional sales director effective May 1.",
+    "example_zh": "高階主管決定自五月一日起，將林女士晉升為區域業務總監。",
+    "part5": {
+      "question": "Senior executives decided to _______ Ms. Lin to regional sales director effective May 1.",
+      "options": ["promotion", "promote", "promotional", "propose"],
+      "answer_index": 1,
+      "explanation": "decided to 後接原形動詞，搭配 to + 職稱表示「晉升某人為…」，故選 promote。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-RyanNeural",
+      "word_file": "./audio/toeic_014_word.mp3",
+      "example_file": "./audio/toeic_014_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_015",
+    "word": "resign",
+    "pos": "v.",
+    "phonetic": "/rɪˈzaɪn/",
+    "category": "人事與職場",
+    "meaning_zh": "辭職、主動離職",
+    "collocations": [
+      { "en": "resign from a position", "zh": "辭去某職位" },
+      { "en": "submit a letter of resignation", "zh": "遞交辭呈" }
+    ],
+    "confusables": [
+      { "word": "assign", "diff_zh": "assign 是「指派任務」，resign 是「辭職」。" },
+      { "word": "re-sign", "diff_zh": "加連字號的 re-sign 才是「續約、重簽」，沒連字號的 resign 是「辭職」。" }
+    ],
+    "example_en": "Mr. Chen announced his decision to resign from his post to pursue an executive MBA.",
+    "example_zh": "陳先生宣布辭去現職，以攻讀高階企管碩士學位。",
+    "part5": {
+      "question": "Mr. Chen announced his decision to _______ from his post to pursue an executive MBA.",
+      "options": ["assign", "resignation", "resign", "design"],
+      "answer_index": 2,
+      "explanation": "decision to 後接原形動詞，且搭配介系詞 from 表示「從職位辭職」，故選 resign。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-NatashaNeural",
+      "word_file": "./audio/toeic_015_word.mp3",
+      "example_file": "./audio/toeic_015_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_016",
+    "word": "supervisor",
+    "pos": "n.",
+    "phonetic": "/ˈsuː.pər.vaɪ.zər/",
+    "category": "人事與職場",
+    "meaning_zh": "主管、督導人員",
+    "collocations": [
+      { "en": "immediate supervisor", "zh": "直屬主管" },
+      { "en": "report to a supervisor", "zh": "向主管匯報" }
+    ],
+    "confusables": [
+      { "word": "supervision", "diff_zh": "supervision 是「監督（抽象名詞）」，supervisor 才是「主管（人）」。" },
+      { "word": "advisor", "diff_zh": "advisor 是「顧問」，通常不具直接管理職權。" }
+    ],
+    "example_en": "Please obtain written approval from your immediate supervisor before booking international flights.",
+    "example_zh": "預訂國際機票前，請先取得直屬主管的書面核准。",
+    "part5": {
+      "question": "Please obtain written approval from your immediate _______ before booking international flights.",
+      "options": ["supervise", "supervision", "supervisory", "supervisor"],
+      "answer_index": 3,
+      "explanation": "所有格與形容詞 your immediate 後需接指人的名詞，故選 supervisor（直屬主管）。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-LiamNeural",
+      "word_file": "./audio/toeic_016_word.mp3",
+      "example_file": "./audio/toeic_016_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_017",
+    "word": "probation",
+    "pos": "n.",
+    "phonetic": "/proʊˈbeɪ.ʃən/",
+    "category": "人事與職場",
+    "meaning_zh": "試用期（新進員工考核期）",
+    "collocations": [
+      { "en": "three-month probation period", "zh": "三個月試用期" },
+      { "en": "on probation", "zh": "在試用期內" }
+    ],
+    "confusables": [
+      { "word": "promotion", "diff_zh": "promotion 是「升遷／促銷」，probation 是「試用期」。" },
+      { "word": "prohibition", "diff_zh": "prohibition 是「禁止、禁令」，字形相似但義不同。" }
+    ],
+    "example_en": "All newly hired staff must complete a ninety-day probation period before receiving full benefits.",
+    "example_zh": "所有新進員工必須完成九十天試用期，才能享有完整福利。",
+    "part5": {
+      "question": "All newly hired staff must complete a ninety-day _______ period before receiving full benefits.",
+      "options": ["probation", "promotion", "prohibition", "provision"],
+      "answer_index": 0,
+      "explanation": "搭配 newly hired staff 與 ninety-day ... period，指新人的「試用期」，故選 probation。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_017_word.mp3",
+      "example_file": "./audio/toeic_017_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_018",
+    "word": "eligible",
+    "pos": "adj.",
+    "phonetic": "/ˈel.ə.dʒə.bəl/",
+    "category": "人事與職場",
+    "meaning_zh": "符合資格的、有權享有（福利、補助或獎金）",
+    "collocations": [
+      { "en": "be eligible for benefits", "zh": "符合享有福利的資格" },
+      { "en": "eligible to apply", "zh": "具備申請資格" }
+    ],
+    "confusables": [
+      { "word": "illegible", "diff_zh": "illegible 是「字跡模糊難以辨認的」，常與 eligible 混淆。" },
+      { "word": "legible", "diff_zh": "legible 是「（字跡）清晰易讀的」，並非符合資格。" }
+    ],
+    "example_en": "Part-time workers who log over twenty hours weekly are eligible for the company health plan.",
+    "example_zh": "每週工時超過二十小時的兼職員工，符合參加公司醫療保險計畫的資格。",
+    "part5": {
+      "question": "Part-time workers who log over twenty hours weekly are _______ for the company health plan.",
+      "options": ["eligibility", "eligible", "legible", "negligible"],
+      "answer_index": 1,
+      "explanation": "固定片語 be eligible for 表示「符合…的資格」，此處需形容詞，故選 eligible。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_018_word.mp3",
+      "example_file": "./audio/toeic_018_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_019",
+    "word": "evaluate",
+    "pos": "v.",
+    "phonetic": "/ɪˈvæl.ju.eɪt/",
+    "category": "人事與職場",
+    "meaning_zh": "評估、考核（績效、風險或供應商）",
+    "collocations": [
+      { "en": "evaluate employee performance", "zh": "考核員工績效" },
+      { "en": "evaluate potential risks", "zh": "評估潛在風險" }
+    ],
+    "confusables": [
+      { "word": "evacuate", "diff_zh": "evacuate 是「疏散、撤離」，拼法極接近但完全不同。" },
+      { "word": "elevate", "diff_zh": "elevate 是「提高、抬升」，並非評估考核。" }
+    ],
+    "example_en": "Managers meet annually to evaluate each team member's performance and set new career goals.",
+    "example_zh": "主管每年都會開會考核每位團隊成員的績效，並設定新的職涯目標。",
+    "part5": {
+      "question": "Managers meet annually to _______ each team member's performance and set new career goals.",
+      "options": ["evacuate", "evaluation", "evaluate", "elevate"],
+      "answer_index": 2,
+      "explanation": "不定詞 to 後接原形動詞，搭配 performance 表示「評估績效」，故選 evaluate。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-WilliamNeural",
+      "word_file": "./audio/toeic_019_word.mp3",
+      "example_file": "./audio/toeic_019_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_020",
+    "word": "compensate",
+    "pos": "v.",
+    "phonetic": "/ˈkɑːm.pən.seɪt/",
+    "category": "人事與職場",
+    "meaning_zh": "給付報酬、補償（加班、損失或延誤）",
+    "collocations": [
+      { "en": "compensate employees for overtime", "zh": "給付員工加班費" },
+      { "en": "compensate for a loss", "zh": "彌補損失" }
+    ],
+    "confusables": [
+      { "word": "reimburse", "diff_zh": "reimburse 是「報銷代墊費用」，compensate 是「給付薪酬或賠償損失」。" },
+      { "word": "compete", "diff_zh": "compete 是「競爭」，與補償無關。" }
+    ],
+    "example_en": "The company will fairly compensate staff members for working during the national holiday.",
+    "example_zh": "公司將對國定假日出勤的員工給予合理的薪酬補償。",
+    "part5": {
+      "question": "The company will fairly _______ staff members for working during the national holiday.",
+      "options": ["compensation", "compensating", "compete", "compensate"],
+      "answer_index": 3,
+      "explanation": "助動詞 will 加上副詞 fairly 後需接原形動詞，搭配 for 表示「因…給予補償」，故選 compensate。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-ClaraNeural",
+      "word_file": "./audio/toeic_020_word.mp3",
+      "example_file": "./audio/toeic_020_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_021",
+    "word": "reimburse",
+    "pos": "v.",
+    "phonetic": "/ˌriː.ɪmˈbɝːs/",
+    "category": "財務與採購",
+    "meaning_zh": "報銷、償還（差旅或公務代墊款項）",
+    "collocations": [
+      { "en": "reimburse travel expenses", "zh": "報銷差旅費" },
+      { "en": "reimburse employees in full", "zh": "全額償還員工代墊費" }
+    ],
+    "confusables": [
+      { "word": "refund", "diff_zh": "refund 是「退貨退款給顧客」，reimburse 是「公司報銷員工代墊款」。" }
+    ],
+    "example_en": "The accounting office will reimburse your hotel expenses once you submit the original receipts.",
+    "example_zh": "只要您提交正本收據，會計部門就會為您報銷旅館費用。",
+    "part5": {
+      "question": "The accounting office will _______ your hotel expenses once you submit the original receipts.",
+      "options": ["reimburse", "reimbursement", "reimbursed", "resign"],
+      "answer_index": 0,
+      "explanation": "助動詞 will 後接原形動詞；會計部門依收據核銷出差費用，故選 reimburse。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AriaNeural",
+      "word_file": "./audio/toeic_021_word.mp3",
+      "example_file": "./audio/toeic_021_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_022",
+    "word": "invoice",
+    "pos": "n.",
+    "phonetic": "/ˈɪn.vɔɪs/",
+    "category": "財務與採購",
+    "meaning_zh": "請款單、商業發票",
+    "collocations": [
+      { "en": "issue an invoice", "zh": "開立請款單／發票" },
+      { "en": "pay an overdue invoice", "zh": "支付逾期請款單" }
+    ],
+    "confusables": [
+      { "word": "receipt", "diff_zh": "receipt 是「付款後拿到的收據」，invoice 是「付款前寄出的請款單」。" },
+      { "word": "inventory", "diff_zh": "inventory 是「庫存盤點」，兩者皆以 inv- 開頭易混淆。" }
+    ],
+    "example_en": "Please settle the attached invoice within thirty days to avoid any late payment fees.",
+    "example_zh": "請於三十天內結清隨附的請款單，以免產生逾期滯納金。",
+    "part5": {
+      "question": "Please settle the attached _______ within thirty days to avoid any late payment fees.",
+      "options": ["receipt", "invoice", "inventory", "itinerary"],
+      "answer_index": 1,
+      "explanation": "動詞 settle（結清款項）搭配未付款的「請款單」，故選 invoice；receipt 是已付款收據。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-RyanNeural",
+      "word_file": "./audio/toeic_022_word.mp3",
+      "example_file": "./audio/toeic_022_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_023",
+    "word": "budget",
+    "pos": "n.",
+    "phonetic": "/ˈbʌdʒ.ɪt/",
+    "category": "財務與採購",
+    "meaning_zh": "預算、經費編列",
+    "collocations": [
+      { "en": "stay within budget", "zh": "控制在預算內" },
+      { "en": "allocate the annual budget", "zh": "分配年度預算" }
+    ],
+    "confusables": [
+      { "word": "balance", "diff_zh": "balance 是「帳戶餘額／差額」，budget 是事前編列的「預算」。" }
+    ],
+    "example_en": "Despite rising material costs, the project manager kept the office redesign strictly within budget.",
+    "example_zh": "儘管原物料成本上漲，專案經理仍將辦公室改裝嚴格控制在預算內。",
+    "part5": {
+      "question": "Despite rising material costs, the project manager kept the office redesign strictly within _______.",
+      "options": ["audit", "refund", "budget", "discount"],
+      "answer_index": 2,
+      "explanation": "固定片語 within budget 表示「在預算範圍內」，符合成本上漲仍控管開支的語境。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-NatashaNeural",
+      "word_file": "./audio/toeic_023_word.mp3",
+      "example_file": "./audio/toeic_023_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_024",
+    "word": "quote",
+    "pos": "n.",
+    "phonetic": "/kwoʊt/",
+    "category": "財務與採購",
+    "meaning_zh": "報價單、估價（商務採購核心義）",
+    "collocations": [
+      { "en": "request a price quote", "zh": "索取報價單" },
+      { "en": "provide a written quote", "zh": "提供書面報價" }
+    ],
+    "confusables": [
+      { "word": "quota", "diff_zh": "quota 是「配額、業績額度」，quote 才是「報價（單）」。" }
+    ],
+    "example_en": "Before placing the bulk order, we asked three printing vendors for a detailed price quote.",
+    "example_zh": "在下大量訂單前，我們向三家印刷供應商索取了詳細報價單。",
+    "part5": {
+      "question": "Before placing the bulk order, we asked three printing vendors for a detailed price _______.",
+      "options": ["quota", "invoice", "receipt", "quote"],
+      "answer_index": 3,
+      "explanation": "下單前向供應商索取的是「報價單」（price quote），而非業績配額 quota 或已成交的發票。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-LiamNeural",
+      "word_file": "./audio/toeic_024_word.mp3",
+      "example_file": "./audio/toeic_024_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_025",
+    "word": "purchase",
+    "pos": "v.",
+    "phonetic": "/ˈpɝː.tʃəs/",
+    "category": "財務與採購",
+    "meaning_zh": "採購、購買（亦作名詞：採購品）",
+    "collocations": [
+      { "en": "purchase office supplies", "zh": "採購辦公用品" },
+      { "en": "purchase order (PO)", "zh": "採購訂單" }
+    ],
+    "confusables": [
+      { "word": "pursue", "diff_zh": "pursue 是「追求、繼續進行」，purchase 是「購買、採購」。" }
+    ],
+    "example_en": "The procurement department intends to purchase fifty ergonomic chairs for the new branch office.",
+    "example_zh": "採購部門打算為新分公司添購五十張人體工學椅。",
+    "part5": {
+      "question": "The procurement department intends to _______ fifty ergonomic chairs for the new branch office.",
+      "options": ["purchase", "pursue", "purchasing", "purchaser"],
+      "answer_index": 0,
+      "explanation": "intends to 後接原形動詞，採購部門的動作為「購買」辦公椅，故選 purchase。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_025_word.mp3",
+      "example_file": "./audio/toeic_025_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_026",
+    "word": "negotiate",
+    "pos": "v.",
+    "phonetic": "/nəˈɡoʊ.ʃi.eɪt/",
+    "category": "財務與採購",
+    "meaning_zh": "協商、議價、談判（條件或合約）",
+    "collocations": [
+      { "en": "negotiate a contract", "zh": "協商合約" },
+      { "en": "negotiate better payment terms", "zh": "爭取更佳的付款條件" }
+    ],
+    "confusables": [
+      { "word": "navigate", "diff_zh": "navigate 是「導航、瀏覽（網站）」，negotiate 是「談判協商」。" }
+    ],
+    "example_en": "Our purchasing director flew to Osaka to negotiate more favorable shipping rates with the supplier.",
+    "example_zh": "我們的採購總監飛往大阪，與供應商協商更優惠的運費費率。",
+    "part5": {
+      "question": "Our purchasing director flew to Osaka to _______ more favorable shipping rates with the supplier.",
+      "options": ["negotiation", "negotiate", "navigate", "negotiable"],
+      "answer_index": 1,
+      "explanation": "不定詞 to 後接原形動詞，與供應商針對費率進行「協商」，故選 negotiate。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_026_word.mp3",
+      "example_file": "./audio/toeic_026_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_027",
+    "word": "discount",
+    "pos": "n.",
+    "phonetic": "/ˈdɪs.kaʊnt/",
+    "category": "財務與採購",
+    "meaning_zh": "折扣、優惠減價",
+    "collocations": [
+      { "en": "offer a volume discount", "zh": "提供大量採購折扣" },
+      { "en": "at a 15% discount", "zh": "以八五折優惠（折讓 15%）" }
+    ],
+    "confusables": [
+      { "word": "account", "diff_zh": "account 是「帳戶／客戶」，discount 才是「折扣」。" },
+      { "word": "rebate", "diff_zh": "rebate 是「事後退還的回扣／現金回饋」，discount 多為結帳當下折價。" }
+    ],
+    "example_en": "Corporate clients who renew their software subscriptions early will receive a twenty-percent discount.",
+    "example_zh": "提前續約軟體訂閱方案的企業客戶將享有八折優惠。",
+    "part5": {
+      "question": "Corporate clients who renew their software subscriptions early will receive a twenty-percent _______.",
+      "options": ["account", "expense", "discount", "deadline"],
+      "answer_index": 2,
+      "explanation": "receive a twenty-percent discount 為多益超高頻搭配，指「享有 20% 折扣」。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-WilliamNeural",
+      "word_file": "./audio/toeic_027_word.mp3",
+      "example_file": "./audio/toeic_027_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_028",
+    "word": "refund",
+    "pos": "n.",
+    "phonetic": "/ˈriː.fʌnd/",
+    "category": "財務與採購",
+    "meaning_zh": "退款、退費（亦作動詞）",
+    "collocations": [
+      { "en": "issue a full refund", "zh": "辦理全額退款" },
+      { "en": "eligible for a refund", "zh": "符合退款資格" }
+    ],
+    "confusables": [
+      { "word": "fund", "diff_zh": "fund 是「資金／資助」，refund 則是「退還已付的款項」。" },
+      { "word": "reimburse", "diff_zh": "reimburse 用於公司報銷員工代墊，refund 用於商家退費給消費者。" }
+    ],
+    "example_en": "Customers may request a full refund within fourteen days if the merchandise remains unopened.",
+    "example_zh": "若商品保持未開封狀態，顧客可於十四天內申請全額退款。",
+    "part5": {
+      "question": "Customers may request a full _______ within fourteen days if the merchandise remains unopened.",
+      "options": ["budget", "quote", "audit", "refund"],
+      "answer_index": 3,
+      "explanation": "商品未開封時顧客可申請「全額退款」（a full refund），故選 refund。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-ClaraNeural",
+      "word_file": "./audio/toeic_028_word.mp3",
+      "example_file": "./audio/toeic_028_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_029",
+    "word": "audit",
+    "pos": "n.",
+    "phonetic": "/ˈɔː.dɪt/",
+    "category": "財務與採購",
+    "meaning_zh": "稽核、審計（財務或合規查核）",
+    "collocations": [
+      { "en": "conduct an internal audit", "zh": "執行內部稽核" },
+      { "en": "annual financial audit", "zh": "年度財務審計" }
+    ],
+    "confusables": [
+      { "word": "edit", "diff_zh": "edit 是「編輯文字影片」，audit 是「審計財務或稽核流程」。" },
+      { "word": "auditorium", "diff_zh": "auditorium 是「大禮堂、演講廳」，字根不同。" }
+    ],
+    "example_en": "An independent accounting firm will conduct our annual financial audit during the first week of March.",
+    "example_zh": "一家獨立會計師事務所將於三月第一週進行我們的年度財務審計。",
+    "part5": {
+      "question": "An independent accounting firm will conduct our annual financial _______ during the first week of March.",
+      "options": ["audit", "auditor", "edit", "auditing"],
+      "answer_index": 0,
+      "explanation": "所有格加形容詞 our annual financial 後接名詞事件，會計師事務所執行的為「審計」，故選 audit。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AriaNeural",
+      "word_file": "./audio/toeic_029_word.mp3",
+      "example_file": "./audio/toeic_029_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_030",
+    "word": "expense",
+    "pos": "n.",
+    "phonetic": "/ɪkˈspens/",
+    "category": "財務與採購",
+    "meaning_zh": "費用、開支、花費",
+    "collocations": [
+      { "en": "operating expenses", "zh": "營運費用" },
+      { "en": "at the company's expense", "zh": "由公司負擔費用" }
+    ],
+    "confusables": [
+      { "word": "expensive", "diff_zh": "expensive 是形容詞「昂貴的」，expense 是名詞「費用、開支」。" },
+      { "word": "expansion", "diff_zh": "expansion 是「擴張、擴充」，字首相同易誤選。" }
+    ],
+    "example_en": "Reducing utility costs helped the warehouse lower its monthly operating expense by twelve percent.",
+    "example_zh": "降低水電費協助該倉庫將每月營運開支減少了百分之十二。",
+    "part5": {
+      "question": "Reducing utility costs helped the warehouse lower its monthly operating _______ by twelve percent.",
+      "options": ["expensive", "expense", "expansion", "expend"],
+      "answer_index": 1,
+      "explanation": "its monthly operating 後需接名詞，表示「每月營運開支」，故選 expense。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-RyanNeural",
+      "word_file": "./audio/toeic_030_word.mp3",
+      "example_file": "./audio/toeic_030_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_031",
+    "word": "itinerary",
+    "pos": "n.",
+    "phonetic": "/aɪˈtɪn.ə.rer.i/",
+    "category": "差旅與設施",
+    "meaning_zh": "差旅行程表、旅遊路線安排",
+    "collocations": [
+      { "en": "travel itinerary", "zh": "差旅行程表" },
+      { "en": "finalize the itinerary", "zh": "敲定最終行程表" }
+    ],
+    "confusables": [
+      { "word": "agenda", "diff_zh": "agenda 是「會議議程」，itinerary 是「出差或旅遊行程表」。" },
+      { "word": "inventory", "diff_zh": "inventory 是「存貨清單」，讀音節奏相近但領域不同。" }
+    ],
+    "example_en": "The travel coordinator emailed Ms. Park a finalized itinerary including her flight numbers and hotel details.",
+    "example_zh": "差旅協調員已寄給朴女士定案的行程表，內含航班編號與飯店資訊。",
+    "part5": {
+      "question": "The travel coordinator emailed Ms. Park a finalized _______ including her flight numbers and hotel details.",
+      "options": ["inventory", "warranty", "itinerary", "invoice"],
+      "answer_index": 2,
+      "explanation": "包含航班與飯店明細的文件即為「差旅行程表」，故選 itinerary。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-NatashaNeural",
+      "word_file": "./audio/toeic_031_word.mp3",
+      "example_file": "./audio/toeic_031_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_032",
+    "word": "accommodate",
+    "pos": "v.",
+    "phonetic": "/əˈkɑː.mə.deɪt/",
+    "category": "差旅與設施",
+    "meaning_zh": "容納（人數）；配合滿足（需求）",
+    "collocations": [
+      { "en": "accommodate up to 200 guests", "zh": "最多容納兩百位賓客" },
+      { "en": "accommodate special requests", "zh": "配合特殊需求" }
+    ],
+    "confusables": [
+      { "word": "accompany", "diff_zh": "accompany 是「陪同、伴隨」，accommodate 是「容納、配合」。" },
+      { "word": "accumulate", "diff_zh": "accumulate 是「累積」，皆以 acc- 開頭須分辨。" }
+    ],
+    "example_en": "The newly expanded conference hall can easily accommodate up to three hundred attendees.",
+    "example_zh": "全新擴建的會議廳可輕鬆容納多達三百名與會者。",
+    "part5": {
+      "question": "The newly expanded conference hall can easily _______ up to three hundred attendees.",
+      "options": ["accompany", "accumulate", "accommodation", "accommodate"],
+      "answer_index": 3,
+      "explanation": "情態動詞 can easily 後接原形動詞，指會議廳「容納」與會者，故選 accommodate。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-LiamNeural",
+      "word_file": "./audio/toeic_032_word.mp3",
+      "example_file": "./audio/toeic_032_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_033",
+    "word": "confirm",
+    "pos": "v.",
+    "phonetic": "/kənˈfɝːm/",
+    "category": "差旅與設施",
+    "meaning_zh": "確認、證實（訂房、航班或出席）",
+    "collocations": [
+      { "en": "confirm a hotel reservation", "zh": "確認飯店訂房" },
+      { "en": "confirm your attendance", "zh": "確認您的出席" }
+    ],
+    "confusables": [
+      { "word": "conform", "diff_zh": "conform (to) 是「遵守、符合（規範）」，confirm 才是「確認」。" }
+    ],
+    "example_en": "Please call the front desk before noon to confirm your late check-in request.",
+    "example_zh": "請於中午前致電櫃檯，以確認您的延遲入住申請。",
+    "part5": {
+      "question": "Please call the front desk before noon to _______ your late check-in request.",
+      "options": ["confirm", "conform", "confirmation", "confirmed"],
+      "answer_index": 0,
+      "explanation": "to 後接原形動詞，致電櫃檯「確認」延遲入住，故選 confirm；conform 意為遵守規範。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_033_word.mp3",
+      "example_file": "./audio/toeic_033_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_034",
+    "word": "reserve",
+    "pos": "v.",
+    "phonetic": "/rɪˈzɝːv/",
+    "category": "差旅與設施",
+    "meaning_zh": "預訂、保留（會議室、座位或車位）",
+    "collocations": [
+      { "en": "reserve a conference room", "zh": "預約會議室" },
+      { "en": "reserve the right to", "zh": "保留…的權利" }
+    ],
+    "confusables": [
+      { "word": "preserve", "diff_zh": "preserve 是「保存、保護（古蹟或食物）」，reserve 是「預訂、保留」。" },
+      { "word": "deserve", "diff_zh": "deserve 是「值得、應得」，字尾同為 -serve 易看錯。" }
+    ],
+    "example_en": "Staff members should use the online portal to reserve meeting rooms at least one day ahead.",
+    "example_zh": "員工應至少提前一天使用線上系統預約會議室。",
+    "part5": {
+      "question": "Staff members should use the online portal to _______ meeting rooms at least one day ahead.",
+      "options": ["preserve", "reserve", "reservation", "deserve"],
+      "answer_index": 1,
+      "explanation": "to 後接原形動詞，透過系統「預約」會議室，故選 reserve。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_034_word.mp3",
+      "example_file": "./audio/toeic_034_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_035",
+    "word": "departure",
+    "pos": "n.",
+    "phonetic": "/dɪˈpɑːr.tʃər/",
+    "category": "差旅與設施",
+    "meaning_zh": "出發、起飛；離職",
+    "collocations": [
+      { "en": "scheduled departure time", "zh": "預定起飛／出發時間" },
+      { "en": "departure lounge", "zh": "候機室" }
+    ],
+    "confusables": [
+      { "word": "department", "diff_zh": "department 是「部門」，departure 是「出發、離去」。" },
+      { "word": "arrival", "diff_zh": "arrival 是反義詞「抵達、到達」。" }
+    ],
+    "example_en": "Passengers are advised to arrive at the terminal two hours prior to their scheduled departure.",
+    "example_zh": "建議旅客於預定起飛時間前兩小時抵達航廈。",
+    "part5": {
+      "question": "Passengers are advised to arrive at the terminal two hours prior to their scheduled _______.",
+      "options": ["department", "depart", "departure", "departing"],
+      "answer_index": 2,
+      "explanation": "their scheduled 後需接名詞，意指「預定起飛時間」，故選 departure。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-WilliamNeural",
+      "word_file": "./audio/toeic_035_word.mp3",
+      "example_file": "./audio/toeic_035_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_036",
+    "word": "venue",
+    "pos": "n.",
+    "phonetic": "/ˈven.juː/",
+    "category": "差旅與設施",
+    "meaning_zh": "活動場地、會場",
+    "collocations": [
+      { "en": "conference venue", "zh": "研討會場地" },
+      { "en": "secure a larger venue", "zh": "敲定更大的會場" }
+    ],
+    "confusables": [
+      { "word": "revenue", "diff_zh": "revenue 是「營收、收入」，venue 才是「活動會場」。" },
+      { "word": "avenue", "diff_zh": "avenue 是「林蔭大道、途徑」，拼法相近但義不同。" }
+    ],
+    "example_en": "Because registration exceeded expectations, the organizers moved the awards banquet to a larger venue.",
+    "example_zh": "由於報名人數超出預期，主辦單位將頒獎晚宴改至更大的會場舉行。",
+    "part5": {
+      "question": "Because registration exceeded expectations, the organizers moved the awards banquet to a larger _______.",
+      "options": ["revenue", "avenue", "shuttle", "venue"],
+      "answer_index": 3,
+      "explanation": "報名人數超標因此將晚宴移至更大的「會場」，故選 venue；revenue 為營收。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-ClaraNeural",
+      "word_file": "./audio/toeic_036_word.mp3",
+      "example_file": "./audio/toeic_036_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_037",
+    "word": "renovate",
+    "pos": "v.",
+    "phonetic": "/ˈren.ə.veɪt/",
+    "category": "差旅與設施",
+    "meaning_zh": "翻修、整修（建築、大廳或辦公室）",
+    "collocations": [
+      { "en": "renovate the main lobby", "zh": "整修主大廳" },
+      { "en": "undergo renovation", "zh": "進行翻修工程" }
+    ],
+    "confusables": [
+      { "word": "innovate", "diff_zh": "innovate 是「創新（產品或技術）」，renovate 是「翻修（舊建物）」。" },
+      { "word": "relocate", "diff_zh": "relocate 是「搬遷至新址」，renovate 是在原址整修。" }
+    ],
+    "example_en": "The hotel will temporarily close its rooftop pool next month to renovate the surrounding deck.",
+    "example_zh": "飯店下個月將暫時關閉頂樓泳池，以翻修周邊露台設施。",
+    "part5": {
+      "question": "The hotel will temporarily close its rooftop pool next month to _______ the surrounding deck.",
+      "options": ["renovate", "innovate", "renovation", "renovated"],
+      "answer_index": 0,
+      "explanation": "to 後接原形動詞，關閉泳池是為了「翻修」周邊露台，故選 renovate。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AriaNeural",
+      "word_file": "./audio/toeic_037_word.mp3",
+      "example_file": "./audio/toeic_037_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_038",
+    "word": "relocate",
+    "pos": "v.",
+    "phonetic": "/ˌriːˈloʊ.keɪt/",
+    "category": "差旅與設施",
+    "meaning_zh": "搬遷、遷址（公司總部或員工調任）",
+    "collocations": [
+      { "en": "relocate the headquarters", "zh": "遷移公司總部" },
+      { "en": "willing to relocate", "zh": "願意配合調遷外派" }
+    ],
+    "confusables": [
+      { "word": "allocate", "diff_zh": "allocate 是「分配（預算／資源）」，relocate 是「搬遷」。" }
+    ],
+    "example_en": "Apex Logistics plans to relocate its regional headquarters closer to the international airport.",
+    "example_zh": "Apex 物流計畫將區域總部搬遷至更靠近國際機場的地點。",
+    "part5": {
+      "question": "Apex Logistics plans to _______ its regional headquarters closer to the international airport.",
+      "options": ["allocate", "relocate", "relocation", "renovate"],
+      "answer_index": 1,
+      "explanation": "plans to 後接原形動詞，將總部移近機場即「搬遷」，故選 relocate。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-RyanNeural",
+      "word_file": "./audio/toeic_038_word.mp3",
+      "example_file": "./audio/toeic_038_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_039",
+    "word": "complimentary",
+    "pos": "adj.",
+    "phonetic": "/ˌkɑːm.pləˈmen.tər.i/",
+    "category": "差旅與設施",
+    "meaning_zh": "免費贈送的（飯店早餐、接駁或票券）",
+    "collocations": [
+      { "en": "complimentary breakfast", "zh": "免費附贈早餐" },
+      { "en": "complimentary Wi-Fi access", "zh": "免費無線網路" }
+    ],
+    "confusables": [
+      { "word": "complementary", "diff_zh": "拼成 e 的 complementary 是「互補的」，拼成 i 的 complimentary 才是「免費的／讚美的」。" }
+    ],
+    "example_en": "All registered hotel guests receive complimentary access to the fitness center and business lounge.",
+    "example_zh": "所有入住飯店的房客皆可免費使用健身中心與商務貴賓廳。",
+    "part5": {
+      "question": "All registered hotel guests receive _______ access to the fitness center and business lounge.",
+      "options": ["mandatory", "complementary", "complimentary", "compliment"],
+      "answer_index": 2,
+      "explanation": "飯店提供房客「免費使用」設施，固定拼作帶 i 的形容詞 complimentary。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-NatashaNeural",
+      "word_file": "./audio/toeic_039_word.mp3",
+      "example_file": "./audio/toeic_039_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_040",
+    "word": "shuttle",
+    "pos": "n.",
+    "phonetic": "/ˈʃʌt.əl/",
+    "category": "差旅與設施",
+    "meaning_zh": "接駁車、往返交通車",
+    "collocations": [
+      { "en": "airport shuttle service", "zh": "機場接駁車服務" },
+      { "en": "board the complimentary shuttle", "zh": "搭乘免費接駁車" }
+    ],
+    "confusables": [
+      { "word": "schedule", "diff_zh": "schedule 是「時刻表」，shuttle 是實際載客的「接駁車」。" }
+    ],
+    "example_en": "A dedicated shuttle departs from the hotel entrance to the convention center every fifteen minutes.",
+    "example_zh": "每十五分鐘就有一班專屬接駁車從飯店大門發車前往會議中心。",
+    "part5": {
+      "question": "A dedicated _______ departs from the hotel entrance to the convention center every fifteen minutes.",
+      "options": ["venue", "shipment", "itinerary", "shuttle"],
+      "answer_index": 3,
+      "explanation": "每十五分鐘從飯店發車前往會展中心的交通工具是「接駁車」，故選 shuttle。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-LiamNeural",
+      "word_file": "./audio/toeic_040_word.mp3",
+      "example_file": "./audio/toeic_040_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_041",
+    "word": "inventory",
+    "pos": "n.",
+    "phonetic": "/ˈɪn.vən.tɔːr.i/",
+    "category": "業務與物流",
+    "meaning_zh": "庫存、存貨（盤點清單）",
+    "collocations": [
+      { "en": "manage warehouse inventory", "zh": "管理倉庫庫存" },
+      { "en": "take inventory", "zh": "進行庫存盤點" }
+    ],
+    "confusables": [
+      { "word": "invoice", "diff_zh": "invoice 是「請款單／發票」，inventory 是「庫存、存貨」。" },
+      { "word": "itinerary", "diff_zh": "itinerary 是「差旅行程表」，與倉庫存貨無關。" }
+    ],
+    "example_en": "The retail chain installed barcode scanners to track store inventory in real time.",
+    "example_zh": "該連鎖零售商安裝了條碼掃描器，以便即時追蹤門市庫存。",
+    "part5": {
+      "question": "The retail chain installed barcode scanners to track store _______ in real time.",
+      "options": ["inventory", "invoice", "itinerary", "investor"],
+      "answer_index": 0,
+      "explanation": "零售店安裝條碼掃描器是為了即時追蹤「庫存」，故選 inventory。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_041_word.mp3",
+      "example_file": "./audio/toeic_041_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_042",
+    "word": "shipment",
+    "pos": "n.",
+    "phonetic": "/ˈʃɪp.mənt/",
+    "category": "業務與物流",
+    "meaning_zh": "一批貨物、貨運、出貨",
+    "collocations": [
+      { "en": "expedite a shipment", "zh": "加急處理出貨" },
+      { "en": "receive a delayed shipment", "zh": "收到延誤的貨物" }
+    ],
+    "confusables": [
+      { "word": "shipping", "diff_zh": "shipping 多指「運費／運送過程」（不可數），shipment 指「單批運送的貨物」（可數）。" }
+    ],
+    "example_en": "Customs clearance delays prevented the latest shipment of electronic components from arriving on time.",
+    "example_zh": "清關延誤導致最新一批電子零組件未能準時送達。",
+    "part5": {
+      "question": "Customs clearance delays prevented the latest _______ of electronic components from arriving on time.",
+      "options": ["ship", "shipment", "shipping", "shipped"],
+      "answer_index": 1,
+      "explanation": "the latest ... of electronic components 指「最新一批電子零組件貨物」，故選可數名詞 shipment。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_042_word.mp3",
+      "example_file": "./audio/toeic_042_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_043",
+    "word": "defective",
+    "pos": "adj.",
+    "phonetic": "/dɪˈfek.tɪv/",
+    "category": "業務與物流",
+    "meaning_zh": "有瑕疵的、故障的（產品品質異常）",
+    "collocations": [
+      { "en": "replace defective parts", "zh": "更換瑕疵零件" },
+      { "en": "return a defective item", "zh": "退回瑕疵品" }
+    ],
+    "confusables": [
+      { "word": "effective", "diff_zh": "effective 是「有效的／自某日起生效」，defective 是「有瑕疵的」。" },
+      { "word": "deficient", "diff_zh": "deficient 指「不足的、缺乏某成分」，defective 指「結構或功能故障」。" }
+    ],
+    "example_en": "Any defective units discovered during quality inspection will be replaced at no extra charge.",
+    "example_zh": "品質檢驗期間發現的任何瑕疵機台都將免費更換。",
+    "part5": {
+      "question": "Any _______ units discovered during quality inspection will be replaced at no extra charge.",
+      "options": ["effective", "defect", "defective", "defectively"],
+      "answer_index": 2,
+      "explanation": "修飾名詞 units 需用形容詞；品檢發現並需免費更換的應是「有瑕疵的」，故選 defective。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-WilliamNeural",
+      "word_file": "./audio/toeic_043_word.mp3",
+      "example_file": "./audio/toeic_043_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_044",
+    "word": "warranty",
+    "pos": "n.",
+    "phonetic": "/ˈwɔːr.ən.ti/",
+    "category": "業務與物流",
+    "meaning_zh": "產品保固、保修書",
+    "collocations": [
+      { "en": "under warranty", "zh": "在保固期內" },
+      { "en": "extended two-year warranty", "zh": "兩年延長保固" }
+    ],
+    "confusables": [
+      { "word": "warrant", "diff_zh": "warrant 作名詞常指「搜索票／認股權證」，產品保固須用 warranty。" },
+      { "word": "guarantee", "diff_zh": "guarantee 泛指「保證」，商務家電與設備的書面保固多用 warranty。" }
+    ],
+    "example_en": "Every commercial coffee machine we sell is covered by a comprehensive three-year warranty.",
+    "example_zh": "我們販售的每台商用咖啡機皆享有完整的三年保固服務。",
+    "part5": {
+      "question": "Every commercial coffee machine we sell is covered by a comprehensive three-year _______.",
+      "options": ["warrant", "refund", "survey", "warranty"],
+      "answer_index": 3,
+      "explanation": "is covered by a ... warranty 為多益固定用法，指產品「享有…保固」。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-ClaraNeural",
+      "word_file": "./audio/toeic_044_word.mp3",
+      "example_file": "./audio/toeic_044_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_045",
+    "word": "deadline",
+    "pos": "n.",
+    "phonetic": "/ˈded.laɪn/",
+    "category": "業務與物流",
+    "meaning_zh": "截止期限、最後期限",
+    "collocations": [
+      { "en": "meet a tight deadline", "zh": "趕上緊迫的截止期限" },
+      { "en": "extend the submission deadline", "zh": "延長提交期限" }
+    ],
+    "confusables": [
+      { "word": "guideline", "diff_zh": "guideline 是「指導方針、準則」，deadline 是「截止日期」。" },
+      { "word": "headline", "diff_zh": "headline 是「新聞標題」，與期限無關。" }
+    ],
+    "example_en": "Our production team worked overtime to meet the strict delivery deadline requested by the client.",
+    "example_zh": "我們的生產團隊加班趕工，以達成客戶要求的嚴格交貨期限。",
+    "part5": {
+      "question": "Our production team worked overtime to meet the strict delivery _______ requested by the client.",
+      "options": ["deadline", "guideline", "headline", "outline"],
+      "answer_index": 0,
+      "explanation": "meet the ... deadline 是極高頻搭配，指「趕上交貨截止期限」，故選 deadline。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AriaNeural",
+      "word_file": "./audio/toeic_045_word.mp3",
+      "example_file": "./audio/toeic_045_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_046",
+    "word": "comply",
+    "pos": "v.",
+    "phonetic": "/kəmˈplaɪ/",
+    "category": "業務與物流",
+    "meaning_zh": "遵守、遵循（法規、安全標準）",
+    "collocations": [
+      { "en": "comply with safety regulations", "zh": "遵守安全法規" },
+      { "en": "in compliance with", "zh": "依照、符合（法規）" }
+    ],
+    "confusables": [
+      { "word": "apply", "diff_zh": "apply 是「申請／應用」，comply (with) 才是「遵守」。" },
+      { "word": "supply", "diff_zh": "supply 是「供應」，字尾同為 -ply 需分辨。" }
+    ],
+    "example_en": "All imported food packaging must strictly comply with local environmental labeling regulations.",
+    "example_zh": "所有進口食品包裝都必須嚴格遵守當地的環保標示法規。",
+    "part5": {
+      "question": "All imported food packaging must strictly _______ with local environmental labeling regulations.",
+      "options": ["compliance", "comply", "apply", "compliant"],
+      "answer_index": 1,
+      "explanation": "must strictly 後接原形動詞，且 comply with 為固定搭配表示「遵守法規」。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-RyanNeural",
+      "word_file": "./audio/toeic_046_word.mp3",
+      "example_file": "./audio/toeic_046_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_047",
+    "word": "launch",
+    "pos": "v.",
+    "phonetic": "/lɔːntʃ/",
+    "category": "業務與物流",
+    "meaning_zh": "推出、上市、啟動（新產品或行銷活動）",
+    "collocations": [
+      { "en": "launch a marketing campaign", "zh": "啟動行銷活動" },
+      { "en": "product launch event", "zh": "新品發表會" }
+    ],
+    "confusables": [
+      { "word": "branch", "diff_zh": "branch 是「分公司、分店」，launch 是「推出上市」。" }
+    ],
+    "example_en": "Nova Tech will officially launch its next-generation wireless earbuds in Asian markets this autumn.",
+    "example_zh": "Nova 科技將於今年秋季在亞洲市場正式推出新一代無線耳機。",
+    "part5": {
+      "question": "Nova Tech will officially _______ its next-generation wireless earbuds in Asian markets this autumn.",
+      "options": ["branch", "launching", "launch", "launched"],
+      "answer_index": 2,
+      "explanation": "will officially 後接原形動詞，表示「正式推出」新產品，故選 launch。"
+    },
+    "audio": {
+      "accent": "AU",
+      "voice": "en-AU-NatashaNeural",
+      "word_file": "./audio/toeic_047_word.mp3",
+      "example_file": "./audio/toeic_047_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_048",
+    "word": "survey",
+    "pos": "n.",
+    "phonetic": "/ˈsɝː.veɪ/",
+    "category": "業務與物流",
+    "meaning_zh": "問卷調查、市場調查",
+    "collocations": [
+      { "en": "customer satisfaction survey", "zh": "顧客滿意度調查" },
+      { "en": "conduct an online survey", "zh": "進行線上問卷調查" }
+    ],
+    "confusables": [
+      { "word": "service", "diff_zh": "service 是「服務」，survey 是「問卷調查」。" },
+      { "word": "convey", "diff_zh": "convey 是動詞「傳達、運送」，字尾相似但意義不同。" }
+    ],
+    "example_en": "Recent customer satisfaction survey results indicate strong demand for faster weekend delivery.",
+    "example_zh": "最新的顧客滿意度調查結果顯示，市場對更快速的週末配送需求強烈。",
+    "part5": {
+      "question": "Recent customer satisfaction _______ results indicate strong demand for faster weekend delivery.",
+      "options": ["convey", "warranty", "service", "survey"],
+      "answer_index": 3,
+      "explanation": "customer satisfaction survey（顧客滿意度調查）為多益商務高頻複合名詞，故選 survey。"
+    },
+    "audio": {
+      "accent": "CA",
+      "voice": "en-CA-LiamNeural",
+      "word_file": "./audio/toeic_048_word.mp3",
+      "example_file": "./audio/toeic_048_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_049",
+    "word": "client",
+    "pos": "n.",
+    "phonetic": "/ˈklaɪ.ənt/",
+    "category": "業務與物流",
+    "meaning_zh": "客戶、委託人（多指企業或專業服務對象）",
+    "collocations": [
+      { "en": "key corporate client", "zh": "重要企業客戶" },
+      { "en": "build client relationships", "zh": "建立客戶關係" }
+    ],
+    "confusables": [
+      { "word": "clerk", "diff_zh": "clerk 是「店員、辦事員」，client 是「客戶」。" },
+      { "word": "customer", "diff_zh": "customer 多指零售一般消費者，client 偏向專業顧問、B2B 企業客戶。" }
+    ],
+    "example_en": "Our account managers hold monthly review calls with every corporate client to ensure satisfaction.",
+    "example_zh": "我們的客戶經理每月與每位企業客戶進行檢視通話，以確保服務滿意度。",
+    "part5": {
+      "question": "Our account managers hold monthly review calls with every corporate _______ to ensure satisfaction.",
+      "options": ["client", "clerk", "clientele", "compliant"],
+      "answer_index": 0,
+      "explanation": "every corporate 後接單數可數名詞指人，clientele 為集合名詞不與 every 連用，故選 client。"
+    },
+    "audio": {
+      "accent": "US",
+      "voice": "en-US-AndrewNeural",
+      "word_file": "./audio/toeic_049_word.mp3",
+      "example_file": "./audio/toeic_049_example.mp3"
+    }
+  },
+  {
+    "id": "toeic_050",
+    "word": "priority",
+    "pos": "n.",
+    "phonetic": "/praɪˈɔːr.ə.ti/",
+    "category": "業務與物流",
+    "meaning_zh": "優先事項、首要任務",
+    "collocations": [
+      { "en": "top priority", "zh": "最高優先事項" },
+      { "en": "give priority to urgent orders", "zh": "優先處理急件訂單" }
+    ],
+    "confusables": [
+      { "word": "prior", "diff_zh": "prior 是形容詞「先前的」（常用 prior to），priority 才是名詞「優先權／要務」。" },
+      { "word": "property", "diff_zh": "property 是「財產、房地產」，拼法相似切勿混淆。" }
+    ],
+    "example_en": "Resolving the fulfillment backlog remains our top priority ahead of the holiday shopping season.",
+    "example_zh": "在節日購物季來臨前，解決訂單積壓問題仍是我們的首要任務。",
+    "part5": {
+      "question": "Resolving the fulfillment backlog remains our top _______ ahead of the holiday shopping season.",
+      "options": ["prior", "priority", "prioritize", "property"],
+      "answer_index": 1,
+      "explanation": "our top 後接名詞，top priority 表示「首要任務／最高優先事項」，故選 priority。"
+    },
+    "audio": {
+      "accent": "UK",
+      "voice": "en-GB-SoniaNeural",
+      "word_file": "./audio/toeic_050_word.mp3",
+      "example_file": "./audio/toeic_050_example.mp3"
+    }
+  }
+]
