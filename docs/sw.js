@@ -1,4 +1,5 @@
-const CACHE_NAME = 'toeic-pwa-v1';
+const CORE_CACHE = 'toeic-core-v2';
+const AUDIO_CACHE = 'toeic-audio-v1';
 
 const CORE_ASSETS = [
   './',
@@ -16,7 +17,7 @@ const CORE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
-      .open(CACHE_NAME)
+      .open(CORE_CACHE)
       .then((cache) => cache.addAll(CORE_ASSETS))
       .then(() => self.skipWaiting())
   );
@@ -29,7 +30,8 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== CACHE_NAME)
+            // Only remove outdated core/legacy caches; preserve AUDIO_CACHE across UI updates
+            .filter((key) => key !== CORE_CACHE && key !== AUDIO_CACHE)
             .map((oldKey) => caches.delete(oldKey))
         )
       )
@@ -90,10 +92,11 @@ self.addEventListener('fetch', (event) => {
 
   const rangeHeader = request.headers.get('range');
   const isAudio = url.pathname.endsWith('.mp3');
+  const targetCacheName = isAudio ? AUDIO_CACHE : CORE_CACHE;
 
   event.respondWith(
     (async () => {
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await caches.open(targetCacheName);
       const cacheKey = new Request(url.href, { method: 'GET' });
       const cached = await cache.match(cacheKey, { ignoreVary: true });
 
@@ -106,7 +109,7 @@ self.addEventListener('fetch', (event) => {
 
       try {
         if (isAudio && rangeHeader) {
-          // Fetch full MP3 once so it can be cached cleanly for offline use, then serve Range slice
+          // Fetch full MP3 once so it can be stored cleanly in AUDIO_CACHE, then serve Range slice
           const fullResponse = await fetch(url.href);
           if (fullResponse && fullResponse.ok && fullResponse.status === 200) {
             await cache.put(cacheKey, fullResponse.clone());
@@ -127,7 +130,8 @@ self.addEventListener('fetch', (event) => {
         return networkResponse;
       } catch (err) {
         if (request.mode === 'navigate') {
-          const fallbackIndex = await cache.match('./index.html');
+          const coreCache = await caches.open(CORE_CACHE);
+          const fallbackIndex = await coreCache.match('./index.html');
           if (fallbackIndex) return fallbackIndex;
         }
         throw err;

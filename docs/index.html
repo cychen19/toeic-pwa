@@ -32,21 +32,36 @@
       </header>
 
       <main class="home-content">
-        <div class="stats-grid">
-          <div class="stat-card stat-card-accent">
-            <span class="stat-label">今日待複習</span>
-            <strong class="stat-value" id="stat-due-count">0</strong>
-            <span class="stat-hint" id="stat-due-sub">含新字與到期複習</span>
+        <!-- Top Status Card: Today's Review, Daily New Progress & Limit Switcher -->
+        <div class="status-panel">
+          <div class="stats-grid">
+            <div class="stat-card stat-card-accent">
+              <span class="stat-label">今日待複習</span>
+              <strong class="stat-value" id="stat-due-count">0</strong>
+              <span class="stat-hint">到期複習 <b id="stat-due-old">0</b>・待學新字 <b id="stat-due-new">0</b></span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">今日新字進度</span>
+              <strong class="stat-value"><span id="stat-new-today">0</span><small> / <span id="stat-new-limit">10</span></small></strong>
+              <div class="mini-progress">
+                <div class="mini-progress-fill" id="stat-new-bar" style="width: 0%;"></div>
+              </div>
+              <span class="stat-hint">已熟練 <b id="stat-mastered-count">0</b> / <span id="stat-total-count">50</span></span>
+            </div>
           </div>
-          <div class="stat-card">
-            <span class="stat-label">已熟練字數</span>
-            <strong class="stat-value"><span id="stat-mastered-count">0</span><small> / <span id="stat-total-count">50</span></small></strong>
-            <div class="mini-progress">
-              <div class="mini-progress-fill" id="stat-mastered-bar" style="width: 0%;"></div>
+
+          <div class="limit-bar">
+            <span class="limit-label">每日新字上限</span>
+            <div class="segmented-group" role="group" aria-label="每日新字上限">
+              <button type="button" class="seg-btn active" data-daily-limit="10">10 字</button>
+              <button type="button" class="seg-btn" data-daily-limit="15">15 字</button>
+              <button type="button" class="seg-btn" data-daily-limit="20">20 字</button>
+              <button type="button" class="seg-btn" data-daily-limit="all">全部</button>
             </div>
           </div>
         </div>
 
+        <!-- Offline Audio Cache Banner -->
         <div class="cache-banner" id="home-cache-banner">
           <div class="cache-banner-row">
             <div>
@@ -60,19 +75,73 @@
           </div>
         </div>
 
-        <div class="thumb-spacer"></div>
-
-        <!-- Bottom-weighted one-handed navigation zone -->
+        <!-- Main Mode: Flashcard Hero CTA -->
         <nav class="home-nav-grid" aria-label="主要學習入口">
-          <button type="button" class="entry-card entry-primary" id="btn-go-flashcard">
+          <button type="button" class="entry-card entry-primary entry-hero" id="btn-go-flashcard">
             <div class="entry-icon">⚡</div>
             <div class="entry-body">
-              <span class="entry-title">開始閃卡記憶</span>
-              <span class="entry-sub">SM-2 間隔重複・四國口音</span>
+              <span class="entry-title">開始閃卡記憶（主模式）</span>
+              <span class="entry-sub" id="home-flashcard-sub">到期複習＋今日新字上限・四國口音</span>
             </div>
             <span class="entry-pill" id="home-flashcard-badge">0</span>
           </button>
 
+          <!-- Reinforcement Practice Modes Panel -->
+          <div class="practice-panel">
+            <div class="practice-panel-header">
+              <h2 class="practice-panel-title">強化練習模式</h2>
+              <span class="practice-pool-hint" id="practice-pool-hint">可用字數：10 字</span>
+            </div>
+
+            <div class="practice-config-rows">
+              <div class="config-row">
+                <span class="config-label">範圍</span>
+                <div class="segmented-group segmented-two" role="group" aria-label="出題範圍">
+                  <button type="button" class="seg-btn active" data-practice-scope="learned">已學過＋今日新字</button>
+                  <button type="button" class="seg-btn" data-practice-scope="all">全部單字</button>
+                </div>
+              </div>
+              <div class="config-row">
+                <span class="config-label">題數</span>
+                <div class="segmented-group" role="group" aria-label="每輪題數">
+                  <button type="button" class="seg-btn active" data-practice-count="10">10 題</button>
+                  <button type="button" class="seg-btn" data-practice-count="15">15 題</button>
+                  <button type="button" class="seg-btn" data-practice-count="20">20 題</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="practice-mode-list">
+              <button type="button" class="mode-btn" id="btn-go-mode-en2zh">
+                <span class="mode-icon">🎯</span>
+                <div class="mode-body">
+                  <span class="mode-title">看英選中（極速四選一）</span>
+                  <span class="mode-sub">自動播音・秒判商務字義</span>
+                </div>
+                <span class="entry-arrow">›</span>
+              </button>
+
+              <button type="button" class="mode-btn" id="btn-go-mode-listening">
+                <span class="mode-icon">🎧</span>
+                <div class="mode-body">
+                  <span class="mode-title">純聽力盲測模式</span>
+                  <span class="mode-sub">隱藏拼字・單字／例句四國口音聽辨</span>
+                </div>
+                <span class="entry-arrow">›</span>
+              </button>
+
+              <button type="button" class="mode-btn" id="btn-go-mode-collocation">
+                <span class="mode-icon">🧩</span>
+                <div class="mode-body">
+                  <span class="mode-title">搭配詞挖空選字</span>
+                  <span class="mode-sub">免打字中翻英・高頻商務搭配實戰</span>
+                </div>
+                <span class="entry-arrow">›</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Existing Entries -->
           <button type="button" class="entry-card entry-secondary" id="btn-go-part5">
             <div class="entry-icon">📝</div>
             <div class="entry-body">
@@ -92,7 +161,7 @@
             <button type="button" class="entry-card entry-compact" id="btn-go-settings">
               <div class="entry-icon">⚙️</div>
               <span class="entry-title">設定與備份</span>
-              <span class="entry-sub">離線快取・JSON</span>
+              <span class="entry-sub">新字上限・快取・JSON</span>
             </button>
           </div>
         </nav>
@@ -208,6 +277,101 @@
       </footer>
     </section>
 
+    <!-- ================= REINFORCEMENT PRACTICE VIEW (MODES A / B / C) ================= -->
+    <section id="view-practice" class="view" aria-label="強化練習模式">
+      <header class="top-bar">
+        <button type="button" class="btn-back" data-back="home">← 返回</button>
+        <div class="top-center">
+          <span class="top-title" id="pr-mode-title">看英選中</span>
+          <span class="top-sub" id="pr-progress-text">1 / 10</span>
+        </div>
+        <span class="score-badge" id="pr-score-text">答對 0</span>
+      </header>
+
+      <main class="p5-stage">
+        <div id="pr-quiz-card" class="p5-card">
+          <div class="fc-meta-row">
+            <span class="tag-category" id="pr-category">分類</span>
+            <div class="meta-right">
+              <span class="wrong-pill hidden" id="pr-wrong-pill">曾錯 0 次</span>
+              <span class="accent-badge" id="pr-accent">US</span>
+            </div>
+          </div>
+
+          <!-- Mode A: English -> Chinese -->
+          <div id="pr-prompt-en2zh" class="pr-prompt-box hidden">
+            <div class="pr-en-word" id="pr-en-word">implement</div>
+            <div class="fc-sub-row">
+              <span class="fc-pos" id="pr-en-pos">v.</span>
+              <span class="fc-phonetic" id="pr-en-phonetic">/ˈɪm.plə.ment/</span>
+            </div>
+            <button type="button" class="btn-inline-audio" id="btn-pr-en-replay">🔊 重播單字發音</button>
+          </div>
+
+          <!-- Mode B: Pure Listening Blind Quiz -->
+          <div id="pr-prompt-listening" class="pr-prompt-box hidden">
+            <div id="pr-listen-blind" class="pr-listen-blind">
+              <button type="button" class="btn-listen-big" id="btn-pr-listen-replay">
+                <span class="listen-big-icon">🔊</span>
+                <span class="listen-big-label">重播語音</span>
+              </button>
+              <div class="segmented-group listen-type-switch" role="group" aria-label="盲測播音類型">
+                <button type="button" class="seg-btn active" id="btn-pr-listen-word" data-listen-type="word">播單字</button>
+                <button type="button" class="seg-btn" id="btn-pr-listen-example" data-listen-type="example">播例句</button>
+              </div>
+              <p class="pr-listen-hint">隱藏拼字與音標，請聽音選出正確商務中文</p>
+            </div>
+
+            <div id="pr-listen-reveal" class="pr-listen-reveal hidden">
+              <div class="pr-en-word" id="pr-listen-word">implement</div>
+              <div class="fc-sub-row">
+                <span class="fc-pos" id="pr-listen-pos">v.</span>
+                <span class="fc-phonetic" id="pr-listen-phonetic">/ˈɪm.plə.ment/</span>
+              </div>
+              <div class="pr-reveal-meaning" id="pr-listen-meaning">實施、執行</div>
+            </div>
+          </div>
+
+          <!-- Mode C: Collocation Cloze (ZH -> EN) -->
+          <div id="pr-prompt-collocation" class="pr-prompt-box hidden">
+            <div class="pr-col-meaning-label">商務中文提示</div>
+            <div class="pr-col-meaning" id="pr-col-meaning">實施、執行</div>
+            <div class="pr-col-zh" id="pr-col-zh">搭配語意：實施新政策</div>
+            <p class="pr-col-phrase" id="pr-col-phrase"></p>
+          </div>
+
+          <!-- Shared Feedback Block -->
+          <div id="pr-feedback" class="p5-feedback hidden">
+            <div class="p5-feedback-status" id="pr-feedback-status"></div>
+            <div class="pr-feedback-answer hidden" id="pr-feedback-answer"></div>
+            <p class="p5-explanation" id="pr-feedback-en"></p>
+            <p class="p5-translation" id="pr-feedback-zh"></p>
+          </div>
+        </div>
+
+        <!-- Practice Session Summary -->
+        <div id="pr-summary" class="empty-card hidden">
+          <div class="empty-icon">🏆</div>
+          <h2 class="empty-title" id="pr-summary-title">練習完成！</h2>
+          <p class="empty-desc" id="pr-summary-desc"></p>
+          <div id="pr-missed-list" class="missed-list"></div>
+          <div class="empty-actions">
+            <button type="button" class="btn-primary-large" id="btn-pr-restart">再練一輪</button>
+            <button type="button" class="btn-secondary-large" id="btn-pr-to-flashcard">去閃卡複習錯題</button>
+            <button type="button" class="btn-secondary-large" id="btn-pr-home">返回首頁</button>
+          </div>
+        </div>
+      </main>
+
+      <footer class="bottom-dock" id="pr-dock">
+        <div class="p5-options" id="pr-options"></div>
+        <div class="p5-next-row hidden" id="pr-next-row">
+          <button type="button" class="btn-audio" id="btn-pr-bottom-replay">🔊 重播</button>
+          <button type="button" class="btn-primary-large" id="btn-pr-next">下一題 →</button>
+        </div>
+      </footer>
+    </section>
+
     <!-- ================= PART 5 QUIZ VIEW ================= -->
     <section id="view-part5" class="view" aria-label="Part 5 模擬測驗">
       <header class="top-bar">
@@ -302,6 +466,18 @@
       </header>
 
       <main class="settings-content">
+        <!-- Daily New Word Limit -->
+        <div class="settings-card">
+          <h2 class="settings-title">每日新字上限（閃卡主模式）</h2>
+          <p class="settings-desc" id="settings-daily-desc">今日已學新字 0 / 10（跨日自動重置，不影響到期舊字複習）</p>
+          <div class="segmented-group" role="group" aria-label="設定每日新字上限">
+            <button type="button" class="seg-btn active" data-daily-limit="10">10 字</button>
+            <button type="button" class="seg-btn" data-daily-limit="15">15 字</button>
+            <button type="button" class="seg-btn" data-daily-limit="20">20 字</button>
+            <button type="button" class="seg-btn" data-daily-limit="all">全部</button>
+          </div>
+        </div>
+
         <!-- Theme -->
         <div class="settings-card">
           <div class="settings-row">
@@ -315,7 +491,7 @@
 
         <!-- Offline Audio Cache -->
         <div class="settings-card">
-          <h2 class="settings-title">離線音檔快取（100% 斷網可用）</h2>
+          <h2 class="settings-title">離線音檔快取（獨立保存於 toeic-audio-v1）</h2>
           <p class="settings-desc" id="settings-cache-status">正在檢查快取狀態...</p>
           <div class="progress-track">
             <div class="progress-fill" id="settings-cache-bar" style="width: 0%;"></div>

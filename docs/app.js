@@ -1,15 +1,17 @@
 /**
- * TOEIC Offline PWA Main Application Controller
+ * TOEIC Offline PWA Main Application Controller (v2)
  * - Single global Audio element for iOS Safari unlock & anti-overlap
  * - SpeechSynthesis fallback mapped to US/UK/AU/CA
- * - Simplified SM-2 SRS Flashcards (with 5-min in-session requeue)
+ * - Daily new-word quota (10/15/20/all) with local-date auto-reset
+ * - Simplified SM-2 SRS Flashcards (primary mode)
+ * - 3 Reinforcement Practice Modes (EN->ZH, Pure Listening, Collocation Cloze)
  * - Part 5 Cloze Quiz with wrong-word prioritization & auto-read
- * - Batch Cache Storage pre-downloader (5 concurrent fetches)
+ * - Split Cache Storage: AUDIO_CACHE ('toeic-audio-v1') preserved across UI updates
  */
 (function () {
   'use strict';
 
-  const CACHE_NAME = 'toeic-pwa-v1';
+  const AUDIO_CACHE = 'toeic-audio-v1';
   const AUDIO_CONCURRENCY = 5;
   const DAY_MS = 24 * 60 * 60 * 1000;
   const FIVE_MIN_MS = 5 * 60 * 1000;
@@ -19,6 +21,12 @@
     UK: 'en-GB',
     AU: 'en-AU',
     CA: 'en-CA'
+  };
+
+  const PRACTICE_MODE_TITLES = {
+    en2zh: '看英選中（極速四選一）',
+    listening: '純聽力盲測模式',
+    collocation: '搭配詞挖空選字'
   };
 
   // Single global Audio player for iOS Safari gesture unlock & zero overlap
@@ -34,6 +42,16 @@
     progressMap: {},
     theme: 'dark',
     blindMode: false,
+
+    // Daily new word quota & tracker (persisted in IndexedDB meta)
+    dailyNewLimit: 10, // 10 | 15 | 20 | 'all'
+    dailyNewTracker: { date: '', ids: [] },
+
+    // Practice configuration (persisted in IndexedDB meta)
+    practiceScope: 'learned', // 'learned' | 'all'
+    practiceCount: 10, // 10 | 15 | 20
+
+    // Offline audio cache state (AUDIO_CACHE)
     isDownloadingAudio: false,
     cachedAudioCount: 0,
     totalAudioCount: 0,
@@ -47,6 +65,15 @@
     fcCompletedCount: 0,
     fcTotalInitial: 0,
     fcCountdownTimer: null,
+
+    // Reinforcement practice session (Modes A / B / C)
+    prMode: 'en2zh', // 'en2zh' | 'listening' | 'collocation'
+    prListenType: 'word', // 'word' | 'example'
+    prQuestions: [], // [{ item, options, answerIndex, cloze }]
+    prIndex: 0,
+    prCorrect: 0,
+    prAnswered: false,
+    prMissedItems: [],
 
     // Part 5 quiz session
     p5Mode: 'priority', // 'priority' | 'random'
@@ -155,6 +182,10 @@
       .replace(/"/g, '&quot;');
   }
 
+  function escapeRegExp(str) {
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
   function shuffleArray(arr) {
     const copy = arr.slice();
     for (let i = copy.length - 1; i > 0; i--) {
@@ -168,8 +199,19 @@
     return new URL(relPath, window.location.href).href;
   }
 
+  function getLocalDateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
   function getProgressFor(id) {
     return state.progressMap[id] || ToeicDB.createDefaultProgress(id);
+  }
+
+  function isNewWord(rec) {
+    return !rec || rec.status === 'new' || !rec.lastReviewedAt;
   }
 
   function isMastered(rec) {
@@ -177,7 +219,7 @@
   }
 
   function isDueToday(rec, now = Date.now()) {
-    if (!rec || rec.status === 'new' || !rec.lastReviewedAt) return true;
+    if (isNewWord(rec)) return true;
     return rec.dueAt <= now;
   }
 
@@ -189,7 +231,127 @@
   }
 
   // =========================================================================
-  // Simplified SM-2 SRS Engine
+  // Daily New Word Quota & Tracker
+  // =========================================================================
+
+  function normalizeDailyLimit(val) {
+    if (val === 'all' || val === 0) return 'all';
+    const num = Number(val);
+    if (num === 10 || num === 15 || num === 20) return num;
+    return 10;
+  }
+
+  function ensureDailyTrackerFresh() {
+    const today = getLocalDateKey();
+    if (
+      !state.dailyNewTracker ||
+      state.dailyNewTracker.date !== today ||
+      !Array.isArray(state.dailyNewTracker.ids)
+    ) {
+      state.dailyNewTracker = { date: today, ids: [] };
+      ToeicDB.setMeta('dailyNewTracker', state.dailyNewTracker);
+    }
+    return state.dailyNewTracker;
+  }
+
+  function trackNewWordLearnedToday(wordId, wasNew) {
+    if (!wasNew) return;
+    const tracker = ensureDailyTrackerFresh();
+    if (!tracker.ids.includes(wordId)) {
+      tracker.ids = tracker.ids.concat(wordId);
+      ToeicDB.setMeta('dailyNewTracker', tracker);
+    }
+  }
+
+  function getDailyBreakdown(now = Date.now()) {
+    const tracker = ensureDailyTrackerFresh();
+    const dueOld = [];
+    const unlearnedNew = [];
+    const learnedAll = [];
+    let masteredCount = 0;
+
+    for (const item of state.vocab) {
+      const rec = getProgressFor(item.id);
+      if (isMastered(rec)) masteredCount += 1;
+
+      if (isNewWord(rec)) {
+        unlearnedNew.push(item);
+      } else {
+        learnedAll.push(item);
+        if (rec.dueAt <= now) {
+          dueOld.push(item);
+        }
+      }
+    }
+
+    dueOld.sort((a, b) => {
+      const ra = getProgressFor(a.id);
+      const rb = getProgressFor(b.id);
+      if ((rb.wrongCount || 0) !== (ra.wrongCount || 0)) {
+        return (rb.wrongCount || 0) - (ra.wrongCount || 0);
+      }
+      return (ra.dueAt || 0) - (rb.dueAt || 0);
+    });
+
+    const learnedTodayCount = tracker.ids.length;
+    let todaysNew;
+    let dailyTarget;
+
+    if (state.dailyNewLimit === 'all') {
+      todaysNew = unlearnedNew;
+      dailyTarget = learnedTodayCount + unlearnedNew.length;
+    } else {
+      const remainingQuota = Math.max(0, state.dailyNewLimit - learnedTodayCount);
+      todaysNew = unlearnedNew.slice(0, remainingQuota);
+      dailyTarget = Math.min(state.dailyNewLimit, learnedTodayCount + unlearnedNew.length);
+    }
+
+    return {
+      dueOld,
+      todaysNew,
+      unlearnedNew,
+      learnedAll,
+      totalDue: dueOld.length + todaysNew.length,
+      learnedTodayCount,
+      dailyTarget,
+      masteredCount
+    };
+  }
+
+  function setDailyNewLimit(limitValue) {
+    state.dailyNewLimit = normalizeDailyLimit(limitValue);
+    ToeicDB.setMeta('dailyNewLimit', state.dailyNewLimit);
+    syncLimitButtonsUI();
+    renderHome();
+    renderSettings();
+    const label = state.dailyNewLimit === 'all' ? '全部新字' : `每日 ${state.dailyNewLimit} 字`;
+    showToast(`已切換每日新字上限：${label}`);
+  }
+
+  function syncLimitButtonsUI() {
+    const valStr = String(state.dailyNewLimit);
+    document.querySelectorAll('[data-daily-limit]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.dailyLimit === valStr);
+    });
+  }
+
+  function syncPracticeConfigUI() {
+    document.querySelectorAll('[data-practice-scope]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.practiceScope === state.practiceScope);
+    });
+    const countStr = String(state.practiceCount);
+    document.querySelectorAll('[data-practice-count]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.practiceCount === countStr);
+    });
+    const pool = getPracticePool();
+    const hint = $('practice-pool-hint');
+    if (hint) {
+      hint.textContent = `可用題庫：${pool.length} 字`;
+    }
+  }
+
+  // =========================================================================
+  // Simplified SM-2 SRS Engine & Shared Wrong-Word Scheduling
   // =========================================================================
 
   function computeEasyInterval(rec) {
@@ -225,6 +387,25 @@
     }
 
     return next;
+  }
+
+  function recordWrongAnswerForReview(item) {
+    const prevRec = getProgressFor(item.id);
+    const wasNew = isNewWord(prevRec);
+    const now = Date.now();
+    const updated = {
+      ...prevRec,
+      repetitions: 0,
+      interval: 0,
+      dueAt: now,
+      wrongCount: (prevRec.wrongCount || 0) + 1,
+      lastReviewedAt: now,
+      status: 'learning'
+    };
+    state.progressMap[item.id] = updated;
+    trackNewWordLearnedToday(item.id, wasNew);
+    ToeicDB.saveProgress(updated);
+    return updated;
   }
 
   // =========================================================================
@@ -265,7 +446,7 @@
   }
 
   // =========================================================================
-  // Offline Audio Cache Manager (Batches of 5 Concurrent Fetches)
+  // Offline Audio Cache Manager (Dedicated AUDIO_CACHE: toeic-audio-v1)
   // =========================================================================
 
   function getAllAudioUrls() {
@@ -288,7 +469,7 @@
     }
 
     try {
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await caches.open(AUDIO_CACHE);
       let cachedCount = 0;
       for (const rel of urls) {
         const absUrl = resolveUrl(rel);
@@ -353,7 +534,7 @@
 
     let failedCount = 0;
     try {
-      const cache = await caches.open(CACHE_NAME);
+      const cache = await caches.open(AUDIO_CACHE);
       const missing = [];
       let alreadyCached = 0;
 
@@ -370,7 +551,7 @@
       state.cachedAudioCount = alreadyCached;
       updateCacheUI();
 
-      // Batch download: 5 concurrent fetches at a time
+      // Batch download: 5 concurrent fetches into toeic-audio-v1
       for (let i = 0; i < missing.length; i += AUDIO_CONCURRENCY) {
         const batch = missing.slice(i, i + AUDIO_CONCURRENCY);
         await Promise.all(
@@ -408,23 +589,33 @@
   // =========================================================================
 
   function renderHome() {
-    const now = Date.now();
-    let dueCount = 0;
-    let masteredCount = 0;
-
-    for (const item of state.vocab) {
-      const rec = getProgressFor(item.id);
-      if (isDueToday(rec, now)) dueCount += 1;
-      if (isMastered(rec)) masteredCount += 1;
-    }
-
+    const info = getDailyBreakdown(Date.now());
     const total = state.vocab.length;
-    $('stat-due-count').textContent = String(dueCount);
-    $('stat-mastered-count').textContent = String(masteredCount);
-    $('stat-total-count').textContent = String(total);
-    $('stat-mastered-bar').style.width = total > 0 ? `${Math.round((masteredCount / total) * 100)}%` : '0%';
-    $('home-flashcard-badge').textContent = String(dueCount);
 
+    $('stat-due-count').textContent = String(info.totalDue);
+    $('stat-due-old').textContent = String(info.dueOld.length);
+    $('stat-due-new').textContent = String(info.todaysNew.length);
+
+    const limitDisplay = state.dailyNewLimit === 'all' ? String(info.dailyTarget) : String(state.dailyNewLimit);
+    $('stat-new-today').textContent = String(info.learnedTodayCount);
+    $('stat-new-limit').textContent = limitDisplay;
+
+    const newPct =
+      info.dailyTarget > 0
+        ? Math.min(100, Math.round((info.learnedTodayCount / info.dailyTarget) * 100))
+        : 100;
+    $('stat-new-bar').style.width = `${newPct}%`;
+
+    $('stat-mastered-count').textContent = String(info.masteredCount);
+    $('stat-total-count').textContent = String(total);
+    $('home-flashcard-badge').textContent = String(info.totalDue);
+    $('home-flashcard-sub').textContent =
+      info.totalDue > 0
+        ? `到期複習 ${info.dueOld.length} 字 ＋ 今日新字 ${info.todaysNew.length} 字`
+        : '今日進度已達標！可點此自由加練或挑戰強化模式';
+
+    syncLimitButtonsUI();
+    syncPracticeConfigUI();
     updateNetworkStatus();
     updateCacheUI();
   }
@@ -442,30 +633,19 @@
   }
 
   // =========================================================================
-  // Flashcard SRS Mode
+  // Flashcard SRS Mode (Primary Mode with Daily New Quota)
   // =========================================================================
 
   function startFlashcardSession(forceAll = false) {
-    const now = Date.now();
     let items;
 
     if (forceAll) {
-      // Practice non-mastered words first, or all words if all mastered
       const nonMastered = state.vocab.filter((it) => !isMastered(getProgressFor(it.id)));
       items = shuffleArray(nonMastered.length > 0 ? nonMastered : state.vocab);
     } else {
-      // Prioritize overdue / wrong cards, then new cards
-      const due = state.vocab.filter((it) => isDueToday(getProgressFor(it.id), now));
-      due.sort((a, b) => {
-        const ra = getProgressFor(a.id);
-        const rb = getProgressFor(b.id);
-        // Previously wrong & learning cards come first
-        if ((rb.wrongCount || 0) !== (ra.wrongCount || 0)) {
-          return (rb.wrongCount || 0) - (ra.wrongCount || 0);
-        }
-        return (ra.dueAt || 0) - (rb.dueAt || 0);
-      });
-      items = due;
+      const info = getDailyBreakdown(Date.now());
+      // Queue = ALL due old review words + remaining new words within daily limit
+      items = info.dueOld.concat(info.todaysNew);
     }
 
     state.fcQueue = items;
@@ -537,7 +717,6 @@
     accentEl.textContent = item.audio.accent;
     accentEl.className = `accent-badge accent-${item.audio.accent}`;
 
-    // Front content
     $('fc-word').textContent = item.word;
     $('fc-pos').textContent = item.pos;
     $('fc-phonetic').textContent = item.phonetic;
@@ -550,7 +729,6 @@
       $('fc-front-blind').classList.add('hidden');
     }
 
-    // Back content
     $('fc-back-word').textContent = item.word;
     $('fc-back-pos').textContent = item.pos;
     $('fc-back-phonetic').textContent = item.phonetic;
@@ -567,7 +745,6 @@
     $('fc-example-en').textContent = item.example_en;
     $('fc-example-zh').textContent = item.example_zh;
 
-    // Preview easy interval
     const rec = getProgressFor(item.id);
     const easyDays = computeEasyInterval(rec);
     $('fc-easy-interval').textContent = `${easyDays} 天後`;
@@ -599,9 +776,11 @@
     if (!state.fcCurrent) return;
     const item = state.fcCurrent;
     const prevRec = getProgressFor(item.id);
+    const wasNew = isNewWord(prevRec);
     const updatedRec = applySm2Rating(prevRec, rating);
 
     state.progressMap[item.id] = updatedRec;
+    trackNewWordLearnedToday(item.id, wasNew);
     await ToeicDB.saveProgress(updatedRec);
 
     if (rating === 'again') {
@@ -659,21 +838,433 @@
       return;
     }
 
-    $('fc-progress-text').textContent = '全部完成';
+    const info = getDailyBreakdown(Date.now());
+    $('fc-progress-text').textContent = '今日達標';
     $('fc-requeue-badge').textContent = '';
     $('fc-empty-icon').textContent = '🎉';
     $('fc-empty-title').textContent =
-      state.fcTotalInitial === 0 ? '今日暫無到期單字！' : `本輪已完成 ${state.fcCompletedCount} 個單字！`;
-    $('fc-empty-desc').textContent = '你可以繼續加強未熟練單字，或前往 Part 5 模擬測驗檢驗實戰力。';
+      state.fcTotalInitial === 0 ? '今日閃卡額度已完成！' : `本輪已完成 ${state.fcCompletedCount} 個單字！`;
+    $('fc-empty-desc').textContent =
+      info.unlearnedNew.length > 0
+        ? `今日新字進度 ${info.learnedTodayCount} 字已達上限。建議試試看「強化練習模式」鞏固記憶，或點下方自由加練。`
+        : '所有 50 個單字的今日進度都已完成！建議用強化練習或 Part 5 檢驗實戰力。';
 
     actionsEl.innerHTML = `
-      <button type="button" class="btn-primary-large" id="btn-fc-practice-more">再練一輪（未熟練字優先）</button>
-      <button type="button" class="btn-secondary-large" id="btn-fc-go-p5">挑戰 Part 5 克漏字測驗</button>
+      <button type="button" class="btn-primary-large" id="btn-fc-to-en2zh">強化練習：看英選中</button>
+      <button type="button" class="btn-secondary-large" id="btn-fc-practice-more">自由加練未熟練單字</button>
       <button type="button" class="btn-secondary-large" id="btn-fc-done-home">返回首頁儀表板</button>
     `;
+    $('btn-fc-to-en2zh').addEventListener('click', () => startPracticeSession('en2zh'));
     $('btn-fc-practice-more').addEventListener('click', () => startFlashcardSession(true));
-    $('btn-fc-go-p5').addEventListener('click', () => startPart5Session());
     $('btn-fc-done-home').addEventListener('click', () => showView('home'));
+  }
+
+  // =========================================================================
+  // Reinforcement Practice Modes (A: EN->ZH, B: Listening, C: Collocation)
+  // =========================================================================
+
+  function getPracticePool() {
+    if (state.practiceScope === 'all') {
+      return state.vocab.slice();
+    }
+
+    // Default: 'learned' => learned words + today's new quota; pad from first 10 words if < 10
+    const info = getDailyBreakdown(Date.now());
+    const seen = new Set();
+    const pool = [];
+
+    for (const item of info.learnedAll.concat(info.todaysNew)) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        pool.push(item);
+      }
+    }
+
+    const minSize = Math.min(10, state.vocab.length);
+    for (const item of state.vocab) {
+      if (pool.length >= minSize) break;
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        pool.push(item);
+      }
+    }
+
+    return pool;
+  }
+
+  function buildWordInflectionRegex(word) {
+    const w = word.toLowerCase();
+    const forms = new Set([w, `${w}s`, `${w}es`, `${w}ed`, `${w}ing`]);
+
+    if (w.endsWith('e') && w.length > 2) {
+      const stem = w.slice(0, -1);
+      forms.add(`${stem}ed`);
+      forms.add(`${stem}ing`);
+      forms.add(`${stem}es`);
+    }
+    if (w.endsWith('y') && w.length > 2) {
+      const stem = w.slice(0, -1);
+      forms.add(`${stem}ies`);
+      forms.add(`${stem}ied`);
+      forms.add(`${stem}ying`);
+    }
+    if (/[aeiou][^aeiouwxy]$/.test(w)) {
+      const last = w[w.length - 1];
+      forms.add(`${w}${last}ed`);
+      forms.add(`${w}${last}ing`);
+    }
+
+    // Longest first so e.g. 'submitting' matches before 'submit'
+    const sorted = Array.from(forms).sort((a, b) => b.length - a.length);
+    return new RegExp(`\\b(${sorted.map(escapeRegExp).join('|')})\\b`, 'i');
+  }
+
+  function buildCollocationCloze(item) {
+    const regex = buildWordInflectionRegex(item.word);
+    const matchingCols = [];
+
+    for (const col of item.collocations || []) {
+      const m = regex.exec(col.en);
+      if (m) {
+        matchingCols.push({
+          phrase: col.en.replace(regex, '_______'),
+          matchedWord: m[0],
+          zhHint: `搭配語意：${col.zh}`,
+          source: 'collocation'
+        });
+      }
+    }
+
+    if (matchingCols.length > 0) {
+      return matchingCols[Math.floor(Math.random() * matchingCols.length)];
+    }
+
+    // Fallback to example_en
+    const exMatch = regex.exec(item.example_en || '');
+    if (exMatch) {
+      return {
+        phrase: item.example_en.replace(regex, '_______'),
+        matchedWord: exMatch[0],
+        zhHint: `例句語意：${item.example_zh}`,
+        source: 'example'
+      };
+    }
+
+    // Final safety fallback to Part 5 question
+    return {
+      phrase: item.part5.question,
+      matchedWord: item.word,
+      zhHint: `例句語意：${item.example_zh}`,
+      source: 'part5'
+    };
+  }
+
+  function buildMeaningOptions(targetItem) {
+    const distractors = [];
+    const usedMeanings = new Set([targetItem.meaning_zh]);
+
+    for (const candidate of shuffleArray(state.vocab)) {
+      if (candidate.id === targetItem.id) continue;
+      if (usedMeanings.has(candidate.meaning_zh)) continue;
+      usedMeanings.add(candidate.meaning_zh);
+      distractors.push(candidate.meaning_zh);
+      if (distractors.length === 3) break;
+    }
+
+    const combined = shuffleArray([
+      { text: targetItem.meaning_zh, isCorrect: true },
+      ...distractors.map((text) => ({ text, isCorrect: false }))
+    ]);
+
+    return {
+      options: combined.map((o) => o.text),
+      answerIndex: combined.findIndex((o) => o.isCorrect)
+    };
+  }
+
+  function buildWordOptions(targetItem) {
+    // Prefer same part-of-speech distractors first for better TOEIC training, then fill randomly
+    const samePos = shuffleArray(
+      state.vocab.filter((c) => c.id !== targetItem.id && c.pos === targetItem.pos)
+    );
+    const others = shuffleArray(
+      state.vocab.filter((c) => c.id !== targetItem.id && c.pos !== targetItem.pos)
+    );
+    const distractors = samePos.concat(others).slice(0, 3).map((c) => c.word);
+
+    const combined = shuffleArray([
+      { text: targetItem.word, isCorrect: true },
+      ...distractors.map((text) => ({ text, isCorrect: false }))
+    ]);
+
+    return {
+      options: combined.map((o) => o.text),
+      answerIndex: combined.findIndex((o) => o.isCorrect)
+    };
+  }
+
+  function playPracticeAudioForQuestion(q) {
+    if (!q) return;
+    const item = q.item;
+    if (state.prMode === 'en2zh') {
+      playAudio(item.audio.word_file, item.word, item.audio.accent);
+    } else if (state.prMode === 'listening') {
+      if (state.prListenType === 'example') {
+        playAudio(item.audio.example_file, item.example_en, item.audio.accent);
+      } else {
+        playAudio(item.audio.word_file, item.word, item.audio.accent);
+      }
+    } else if (state.prMode === 'collocation') {
+      playAudio(item.audio.word_file, item.word, item.audio.accent);
+    }
+  }
+
+  /**
+   * Called synchronously inside a user click event so Mode A & Mode B can
+   * immediately trigger audioPlayer.play() without iOS Safari muting it.
+   */
+  function startPracticeSession(mode) {
+    state.prMode = mode;
+    const pool = getPracticePool();
+    const count = Math.min(state.practiceCount, pool.length);
+
+    // Lightly prioritize words with wrongCount > 0 while keeping variety
+    const ordered = pool.slice().sort((a, b) => {
+      const ra = getProgressFor(a.id);
+      const rb = getProgressFor(b.id);
+      const scoreA = (ra.wrongCount || 0) * 3 + Math.random() * 6;
+      const scoreB = (rb.wrongCount || 0) * 3 + Math.random() * 6;
+      return scoreB - scoreA;
+    });
+
+    const selected = shuffleArray(ordered.slice(0, count));
+    state.prQuestions = selected.map((item) => {
+      if (mode === 'collocation') {
+        const optData = buildWordOptions(item);
+        return {
+          item,
+          options: optData.options,
+          answerIndex: optData.answerIndex,
+          cloze: buildCollocationCloze(item)
+        };
+      }
+      const optData = buildMeaningOptions(item);
+      return {
+        item,
+        options: optData.options,
+        answerIndex: optData.answerIndex,
+        cloze: null
+      };
+    });
+
+    state.prIndex = 0;
+    state.prCorrect = 0;
+    state.prAnswered = false;
+    state.prMissedItems = [];
+
+    $('pr-mode-title').textContent = PRACTICE_MODE_TITLES[mode] || '強化練習';
+    showView('practice');
+    renderPracticeQuestion();
+
+    // Synchronously trigger audio inside this click event for Mode A and Mode B
+    if (mode === 'en2zh' || mode === 'listening') {
+      playPracticeAudioForQuestion(state.prQuestions[0]);
+    }
+  }
+
+  function syncListeningTypeUI() {
+    $('btn-pr-listen-word').classList.toggle('active', state.prListenType === 'word');
+    $('btn-pr-listen-example').classList.toggle('active', state.prListenType === 'example');
+  }
+
+  function renderPracticeQuestion() {
+    const q = state.prQuestions[state.prIndex];
+    if (!q) {
+      renderPracticeSummary();
+      return;
+    }
+
+    const item = q.item;
+    state.prAnswered = false;
+
+    $('pr-quiz-card').classList.remove('hidden');
+    $('pr-dock').classList.remove('hidden');
+    $('pr-summary').classList.add('hidden');
+    $('pr-feedback').classList.add('hidden');
+    $('pr-next-row').classList.add('hidden');
+
+    $('pr-progress-text').textContent = `${state.prIndex + 1} / ${state.prQuestions.length}`;
+    $('pr-score-text').textContent = `答對 ${state.prCorrect}`;
+    $('pr-category').textContent = item.category;
+
+    const accentEl = $('pr-accent');
+    accentEl.textContent = item.audio.accent;
+    accentEl.className = `accent-badge accent-${item.audio.accent}`;
+
+    const rec = getProgressFor(item.id);
+    const wrongPill = $('pr-wrong-pill');
+    if ((rec.wrongCount || 0) > 0) {
+      wrongPill.textContent = `曾錯 ${rec.wrongCount} 次`;
+      wrongPill.classList.remove('hidden');
+    } else {
+      wrongPill.classList.add('hidden');
+    }
+
+    // Hide all mode prompt panels first
+    $('pr-prompt-en2zh').classList.add('hidden');
+    $('pr-prompt-listening').classList.add('hidden');
+    $('pr-prompt-collocation').classList.add('hidden');
+
+    if (state.prMode === 'en2zh') {
+      $('pr-prompt-en2zh').classList.remove('hidden');
+      $('pr-en-word').textContent = item.word;
+      $('pr-en-pos').textContent = item.pos;
+      $('pr-en-phonetic').textContent = item.phonetic;
+      $('btn-pr-bottom-replay').textContent = '🔊 重播單字';
+    } else if (state.prMode === 'listening') {
+      $('pr-prompt-listening').classList.remove('hidden');
+      $('pr-listen-blind').classList.remove('hidden');
+      $('pr-listen-reveal').classList.add('hidden');
+      syncListeningTypeUI();
+      $('btn-pr-bottom-replay').textContent = '🎧 重播例句';
+    } else if (state.prMode === 'collocation') {
+      $('pr-prompt-collocation').classList.remove('hidden');
+      $('pr-col-meaning').textContent = item.meaning_zh;
+      $('pr-col-zh').textContent = q.cloze.zhHint;
+      $('pr-col-phrase').innerHTML = escapeHtml(q.cloze.phrase).replace(
+        /_{3,}/g,
+        '<span class="p5-blank" id="pr-col-blank">_______</span>'
+      );
+      $('btn-pr-bottom-replay').textContent = '🔊 重播單字';
+    }
+
+    // Render 4 options
+    const letters = ['A', 'B', 'C', 'D'];
+    const optionsContainer = $('pr-options');
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach((optText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'p5-opt-btn';
+      btn.dataset.idx = String(idx);
+      btn.innerHTML = `<span class="p5-opt-letter">${letters[idx]}</span><span>${escapeHtml(optText)}</span>`;
+      btn.addEventListener('click', () => handlePracticeAnswer(idx));
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function handlePracticeAnswer(selectedIdx) {
+    if (state.prAnswered) return;
+    state.prAnswered = true;
+
+    const q = state.prQuestions[state.prIndex];
+    const item = q.item;
+    const correctIdx = q.answerIndex;
+    const isCorrect = selectedIdx === correctIdx;
+
+    // Mode C: synchronously play word pronunciation upon selection
+    if (state.prMode === 'collocation') {
+      playAudio(item.audio.word_file, item.word, item.audio.accent);
+    }
+
+    // Style options
+    const buttons = $('pr-options').querySelectorAll('.p5-opt-btn');
+    buttons.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === correctIdx) {
+        btn.classList.add('opt-correct');
+      } else if (idx === selectedIdx && !isCorrect) {
+        btn.classList.add('opt-wrong');
+      }
+    });
+
+    // Mode-specific reveal
+    if (state.prMode === 'listening') {
+      $('pr-listen-blind').classList.add('hidden');
+      $('pr-listen-reveal').classList.remove('hidden');
+      $('pr-listen-word').textContent = item.word;
+      $('pr-listen-pos').textContent = item.pos;
+      $('pr-listen-phonetic').textContent = item.phonetic;
+      $('pr-listen-meaning').textContent = item.meaning_zh;
+    } else if (state.prMode === 'collocation') {
+      const blankSlot = $('pr-col-blank');
+      if (blankSlot) {
+        blankSlot.textContent = q.cloze.matchedWord || item.word;
+        blankSlot.classList.add('p5-blank-filled');
+      }
+    }
+
+    // Feedback box
+    const statusEl = $('pr-feedback-status');
+    const answerEl = $('pr-feedback-answer');
+    const fbEn = $('pr-feedback-en');
+    const fbZh = $('pr-feedback-zh');
+
+    if (isCorrect) {
+      state.prCorrect += 1;
+      statusEl.textContent = '✓ 答對了！';
+      statusEl.className = 'p5-feedback-status is-correct';
+    } else {
+      statusEl.textContent = '✕ 答錯了・已計入錯題並排入今日待複習';
+      statusEl.className = 'p5-feedback-status is-wrong';
+      state.prMissedItems.push(item);
+      recordWrongAnswerForReview(item);
+    }
+
+    if (state.prMode === 'en2zh' && isCorrect) {
+      answerEl.classList.add('hidden');
+      fbEn.textContent = '';
+      fbZh.textContent = '';
+      fbEn.classList.add('hidden');
+      fbZh.classList.add('hidden');
+    } else {
+      if (state.prMode === 'en2zh') {
+        answerEl.textContent = `正確中文：${item.meaning_zh}`;
+        answerEl.classList.remove('hidden');
+      } else if (state.prMode === 'collocation') {
+        answerEl.textContent = `${item.word} (${item.pos}) ${item.phonetic}`;
+        answerEl.classList.remove('hidden');
+      } else {
+        answerEl.classList.add('hidden');
+      }
+      fbEn.textContent = item.example_en;
+      fbZh.textContent = item.example_zh;
+      fbEn.classList.remove('hidden');
+      fbZh.classList.remove('hidden');
+    }
+
+    $('pr-score-text').textContent = `答對 ${state.prCorrect}`;
+    $('pr-feedback').classList.remove('hidden');
+    $('pr-next-row').classList.remove('hidden');
+    $('btn-pr-next').textContent =
+      state.prIndex === state.prQuestions.length - 1 ? '查看練習摘要' : '下一題 →';
+  }
+
+  function renderPracticeSummary() {
+    stopAllAudio();
+    $('pr-quiz-card').classList.add('hidden');
+    $('pr-dock').classList.add('hidden');
+    $('pr-summary').classList.remove('hidden');
+
+    const total = state.prQuestions.length;
+    const accuracy = total > 0 ? Math.round((state.prCorrect / total) * 100) : 0;
+
+    $('pr-summary-title').textContent = `正確率 ${accuracy}%（${state.prCorrect} / ${total}）`;
+    $('pr-summary-desc').textContent =
+      state.prMissedItems.length === 0
+        ? '全數答對！這組商務單字已經非常熟練。'
+        : `以下 ${state.prMissedItems.length} 個答錯單字已自動排入今日閃卡待複習清單：`;
+
+    $('pr-missed-list').innerHTML = state.prMissedItems
+      .map(
+        (it) => `
+        <div class="missed-item">
+          <div><strong>${escapeHtml(it.word)}</strong> <small>(${escapeHtml(it.pos)})</small></div>
+          <span>${escapeHtml(it.meaning_zh)}</span>
+        </div>`
+      )
+      .join('');
   }
 
   // =========================================================================
@@ -682,10 +1273,9 @@
 
   function startPart5Session() {
     const now = Date.now();
-    let pool = state.vocab.slice();
+    const pool = state.vocab.slice();
 
     if (state.p5Mode === 'priority') {
-      // Score each word: wrongCount weighted highest, then due today, with light jitter
       pool.sort((a, b) => {
         const ra = getProgressFor(a.id);
         const rb = getProgressFor(b.id);
@@ -739,7 +1329,6 @@
       wrongPill.classList.add('hidden');
     }
 
-    // Highlight blank
     const safeQ = escapeHtml(item.part5.question).replace(
       /_{3,}/g,
       '<span class="p5-blank" id="p5-blank-slot">_____</span>'
@@ -769,17 +1358,15 @@
     const correctIdx = item.part5.answer_index;
     const isCorrect = selectedIdx === correctIdx;
 
-    // Synchronously play the correct example sentence inside user click gesture (iOS Safari safe!)
+    // Synchronously play example sentence inside user click gesture
     playAudio(item.audio.example_file, item.example_en, item.audio.accent);
 
-    // Fill blank visually
     const blankSlot = $('p5-blank-slot');
     if (blankSlot) {
       blankSlot.textContent = item.part5.options[correctIdx];
       blankSlot.classList.add('p5-blank-filled');
     }
 
-    // Style options
     const buttons = $('p5-options').querySelectorAll('.p5-opt-btn');
     buttons.forEach((btn, idx) => {
       btn.disabled = true;
@@ -790,7 +1377,6 @@
       }
     });
 
-    // Show explanation
     const statusEl = $('p5-feedback-status');
     if (isCorrect) {
       state.p5Correct += 1;
@@ -800,20 +1386,7 @@
       statusEl.textContent = '✕ 答錯了・已自動排入今日待複習清單';
       statusEl.className = 'p5-feedback-status is-wrong';
       state.p5MissedItems.push(item);
-
-      // Schedule into today's due review list & increment wrongCount
-      const rec = getProgressFor(item.id);
-      const updated = {
-        ...rec,
-        repetitions: 0,
-        interval: 0,
-        dueAt: Date.now(),
-        wrongCount: (rec.wrongCount || 0) + 1,
-        lastReviewedAt: Date.now(),
-        status: 'learning'
-      };
-      state.progressMap[item.id] = updated;
-      ToeicDB.saveProgress(updated);
+      recordWrongAnswerForReview(item);
     }
 
     $('p5-score-text').textContent = `答對 ${state.p5Correct}`;
@@ -842,8 +1415,7 @@
         ? '太棒了！本輪全對，多益商務語感非常穩固。'
         : `以下 ${state.p5MissedItems.length} 個答錯單字已自動加入今日閃卡待複習清單：`;
 
-    const missedEl = $('p5-missed-list');
-    missedEl.innerHTML = state.p5MissedItems
+    $('p5-missed-list').innerHTML = state.p5MissedItems
       .map(
         (it) => `
         <div class="missed-item">
@@ -958,7 +1530,9 @@
     const nextDue =
       rec.dueAt > Date.now()
         ? `下次複習：${new Date(rec.dueAt).toLocaleDateString('zh-TW')}`
-        : '狀態：今日待複習';
+        : isNewWord(rec)
+          ? '狀態：尚未學習'
+          : '狀態：今日待複習';
     $('modal-srs-info').textContent = `${nextDue}・目前間隔 ${rec.interval} 天・答錯 ${rec.wrongCount || 0} 次`;
 
     $('modal-collocations').innerHTML = item.collocations
@@ -986,7 +1560,14 @@
   // =========================================================================
 
   function renderSettings() {
+    syncLimitButtonsUI();
     updateCacheUI();
+
+    const info = getDailyBreakdown(Date.now());
+    const limitText = state.dailyNewLimit === 'all' ? '全部' : `${state.dailyNewLimit} 字`;
+    $('settings-daily-desc').textContent =
+      `今日已學新字 ${info.learnedTodayCount} / ${state.dailyNewLimit === 'all' ? info.dailyTarget : state.dailyNewLimit}（目前上限：${limitText}，跨日自動重置）`;
+
     const { supported, persisted } = state.persistStatus;
     const badge = $('settings-persist-badge');
     const desc = $('settings-persist-status');
@@ -1054,12 +1635,19 @@
       const parsed = JSON.parse(trimmed);
       await ToeicDB.importBackup(parsed);
       state.progressMap = await ToeicDB.getAllProgress();
-      const savedTheme = await ToeicDB.getMeta('theme', state.theme);
+      const [savedTheme, savedLimit, savedTracker] = await Promise.all([
+        ToeicDB.getMeta('theme', state.theme),
+        ToeicDB.getMeta('dailyNewLimit', 10),
+        ToeicDB.getMeta('dailyNewTracker', { date: getLocalDateKey(), ids: [] })
+      ]);
       applyTheme(savedTheme);
+      state.dailyNewLimit = normalizeDailyLimit(savedLimit);
+      state.dailyNewTracker = savedTracker;
+      ensureDailyTrackerFresh();
       $('import-json-text').value = '';
       showToast('學習進度已成功還原！');
       renderHome();
-    } catch (err) {
+    } catch (_) {
       showToast('還原失敗：JSON 格式錯誤');
     }
   }
@@ -1069,8 +1657,11 @@
     if (!confirmed) return;
     await ToeicDB.resetProgress();
     state.progressMap = {};
+    state.dailyNewTracker = { date: getLocalDateKey(), ids: [] };
+    await ToeicDB.setMeta('dailyNewTracker', state.dailyNewTracker);
     showToast('已重置所有學習進度');
     renderHome();
+    renderSettings();
   }
 
   // =========================================================================
@@ -1087,8 +1678,34 @@
     $('btn-home-theme').addEventListener('click', toggleTheme);
     $('btn-settings-theme').addEventListener('click', toggleTheme);
 
+    // Daily new word limit switchers (synced across Home & Settings)
+    document.querySelectorAll('[data-daily-limit]').forEach((btn) => {
+      btn.addEventListener('click', () => setDailyNewLimit(btn.dataset.dailyLimit));
+    });
+
+    // Practice scope & count selectors on Home
+    document.querySelectorAll('[data-practice-scope]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.practiceScope = btn.dataset.practiceScope === 'all' ? 'all' : 'learned';
+        ToeicDB.setMeta('practiceScope', state.practiceScope);
+        syncPracticeConfigUI();
+      });
+    });
+
+    document.querySelectorAll('[data-practice-count]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const num = Number(btn.dataset.practiceCount);
+        state.practiceCount = num === 15 || num === 20 ? num : 10;
+        ToeicDB.setMeta('practiceCount', state.practiceCount);
+        syncPracticeConfigUI();
+      });
+    });
+
     // Home entries
     $('btn-go-flashcard').addEventListener('click', () => startFlashcardSession(false));
+    $('btn-go-mode-en2zh').addEventListener('click', () => startPracticeSession('en2zh'));
+    $('btn-go-mode-listening').addEventListener('click', () => startPracticeSession('listening'));
+    $('btn-go-mode-collocation').addEventListener('click', () => startPracticeSession('collocation'));
     $('btn-go-part5').addEventListener('click', () => startPart5Session());
     $('btn-go-vocab').addEventListener('click', () => showView('vocab'));
     $('btn-go-settings').addEventListener('click', () => showView('settings'));
@@ -1126,6 +1743,57 @@
     document.querySelectorAll('[data-rate]').forEach((btn) => {
       btn.addEventListener('click', () => rateCurrentFlashcard(btn.dataset.rate));
     });
+
+    // Reinforcement Practice interactions (Modes A / B / C)
+    $('btn-pr-en-replay').addEventListener('click', () => {
+      const q = state.prQuestions[state.prIndex];
+      if (!q) return;
+      playAudio(q.item.audio.word_file, q.item.word, q.item.audio.accent);
+    });
+
+    $('btn-pr-listen-replay').addEventListener('click', () => {
+      const q = state.prQuestions[state.prIndex];
+      if (!q) return;
+      playPracticeAudioForQuestion(q);
+    });
+
+    document.querySelectorAll('[data-listen-type]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.prListenType = btn.dataset.listenType === 'example' ? 'example' : 'word';
+        syncListeningTypeUI();
+        const q = state.prQuestions[state.prIndex];
+        if (q) playPracticeAudioForQuestion(q);
+      });
+    });
+
+    $('btn-pr-bottom-replay').addEventListener('click', () => {
+      const q = state.prQuestions[state.prIndex];
+      if (!q) return;
+      if (state.prMode === 'listening') {
+        playAudio(q.item.audio.example_file, q.item.example_en, q.item.audio.accent);
+      } else {
+        playAudio(q.item.audio.word_file, q.item.word, q.item.audio.accent);
+      }
+    });
+
+    $('btn-pr-next').addEventListener('click', () => {
+      state.prIndex += 1;
+      if (state.prIndex >= state.prQuestions.length) {
+        renderPracticeSummary();
+        return;
+      }
+      renderPracticeQuestion();
+      // Synchronous autoplay on Next click for Mode A and Mode B
+      if (state.prMode === 'en2zh' || state.prMode === 'listening') {
+        playPracticeAudioForQuestion(state.prQuestions[state.prIndex]);
+      } else {
+        stopAllAudio();
+      }
+    });
+
+    $('btn-pr-restart').addEventListener('click', () => startPracticeSession(state.prMode));
+    $('btn-pr-to-flashcard').addEventListener('click', () => startFlashcardSession(false));
+    $('btn-pr-home').addEventListener('click', () => showView('home'));
 
     // Part 5 interactions
     $('btn-p5-mode').addEventListener('click', () => {
@@ -1210,16 +1878,34 @@
     bindEvents();
     await ToeicDB.open();
 
-    // Load preferences & storage persistence
-    const [savedTheme, savedBlind, progressMap, persistStatus] = await Promise.all([
+    // Load preferences & existing progress cleanly without breaking v1 records
+    const [
+      savedTheme,
+      savedBlind,
+      savedLimit,
+      savedTracker,
+      savedScope,
+      savedCount,
+      progressMap,
+      persistStatus
+    ] = await Promise.all([
       ToeicDB.getMeta('theme', 'dark'),
       ToeicDB.getMeta('blindMode', false),
+      ToeicDB.getMeta('dailyNewLimit', 10),
+      ToeicDB.getMeta('dailyNewTracker', { date: getLocalDateKey(), ids: [] }),
+      ToeicDB.getMeta('practiceScope', 'learned'),
+      ToeicDB.getMeta('practiceCount', 10),
       ToeicDB.getAllProgress(),
       ToeicDB.requestPersistence()
     ]);
 
     applyTheme(savedTheme);
     state.blindMode = Boolean(savedBlind);
+    state.dailyNewLimit = normalizeDailyLimit(savedLimit);
+    state.dailyNewTracker = savedTracker;
+    ensureDailyTrackerFresh();
+    state.practiceScope = savedScope === 'all' ? 'all' : 'learned';
+    state.practiceCount = savedCount === 15 || savedCount === 20 ? savedCount : 10;
     state.progressMap = progressMap;
     state.persistStatus = persistStatus;
 
@@ -1228,7 +1914,8 @@
     if (!response.ok) {
       throw new Error(`無法載入題庫 (${response.status})`);
     }
-    state.vocab = await response.json();
+    const rawData = await response.json();
+    state.vocab = Array.isArray(rawData) ? rawData : rawData.words || [];
     state.vocabMap = {};
     for (const item of state.vocab) {
       state.vocabMap[item.id] = item;
