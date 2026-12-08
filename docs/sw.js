@@ -1,4 +1,4 @@
-const CORE_CACHE = 'toeic-core-v2';
+const CORE_CACHE = 'toeic-core-v3';
 const AUDIO_CACHE = 'toeic-audio-v1';
 
 const CORE_ASSETS = [

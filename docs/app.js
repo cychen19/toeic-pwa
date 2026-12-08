@@ -608,6 +608,9 @@
 
     $('stat-mastered-count').textContent = String(info.masteredCount);
     $('stat-total-count').textContent = String(total);
+    const categoryCount = new Set(state.vocab.map((it) => it.category)).size;
+    $('home-vocab-sub').textContent = `${categoryCount} 大主題 ${total} 字`;
+    $('vocab-count-sub').textContent = `共 ${total} 字`;
     $('home-flashcard-badge').textContent = String(info.totalDue);
     $('home-flashcard-sub').textContent =
       info.totalDue > 0
@@ -847,7 +850,7 @@
     $('fc-empty-desc').textContent =
       info.unlearnedNew.length > 0
         ? `今日新字進度 ${info.learnedTodayCount} 字已達上限。建議試試看「強化練習模式」鞏固記憶，或點下方自由加練。`
-        : '所有 50 個單字的今日進度都已完成！建議用強化練習或 Part 5 檢驗實戰力。';
+        : `所有 ${state.vocab.length} 個單字的今日進度都已完成！建議用強化練習或 Part 5 檢驗實戰力。`;
 
     actionsEl.innerHTML = `
       <button type="button" class="btn-primary-large" id="btn-fc-to-en2zh">強化練習：看英選中</button>
@@ -1653,7 +1656,7 @@
   }
 
   async function handleResetProgress() {
-    const confirmed = window.confirm('確定要重置所有 50 個單字的熟練度、排程與錯題紀錄嗎？此動作無法復原。');
+    const confirmed = window.confirm(`確定要重置所有 ${state.vocab.length} 個單字的熟練度、排程與錯題紀錄嗎？此動作無法復原。`);
     if (!confirmed) return;
     await ToeicDB.resetProgress();
     state.progressMap = {};
@@ -1909,7 +1912,7 @@
     state.progressMap = progressMap;
     state.persistStatus = persistStatus;
 
-    // Load 50-word TOEIC dataset via relative path
+    // Load TOEIC dataset via relative path
     const response = await fetch('./data/vocab.json');
     if (!response.ok) {
       throw new Error(`無法載入題庫 (${response.status})`);

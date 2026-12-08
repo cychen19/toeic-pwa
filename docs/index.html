@@ -46,7 +46,7 @@
               <div class="mini-progress">
                 <div class="mini-progress-fill" id="stat-new-bar" style="width: 0%;"></div>
               </div>
-              <span class="stat-hint">已熟練 <b id="stat-mastered-count">0</b> / <span id="stat-total-count">50</span></span>
+              <span class="stat-hint">已熟練 <b id="stat-mastered-count">0</b> / <span id="stat-total-count">--</span></span>
             </div>
           </div>
 
@@ -155,7 +155,7 @@
             <button type="button" class="entry-card entry-compact" id="btn-go-vocab">
               <div class="entry-icon">📚</div>
               <span class="entry-title">分類單字總覽</span>
-              <span class="entry-sub">5 大主題 50 字</span>
+              <span class="entry-sub" id="home-vocab-sub">載入題庫中...</span>
             </button>
 
             <button type="button" class="entry-card entry-compact" id="btn-go-settings">
@@ -433,7 +433,7 @@
         <button type="button" class="btn-back" data-back="home">← 返回</button>
         <div class="top-center">
           <span class="top-title">分類單字總覽</span>
-          <span class="top-sub" id="vocab-count-sub">共 50 字</span>
+          <span class="top-sub" id="vocab-count-sub">載入題庫中...</span>
         </div>
         <div class="top-placeholder"></div>
       </header>
