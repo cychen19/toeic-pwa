@@ -621,6 +621,23 @@ button:disabled {
   gap: 8px;
 }
 
+.config-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.config-row-stack .config-label {
+  width: auto;
+}
+
+.segmented-scope .seg-btn {
+  white-space: normal;
+  line-height: 1.25;
+  padding: 6px 4px;
+  font-size: 11.5px;
+}
+
 .config-label {
   font-size: 12px;
   font-weight: 700;

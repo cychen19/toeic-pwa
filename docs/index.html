@@ -94,10 +94,11 @@
             </div>
 
             <div class="practice-config-rows">
-              <div class="config-row">
-                <span class="config-label">範圍</span>
-                <div class="segmented-group segmented-two" role="group" aria-label="出題範圍">
-                  <button type="button" class="seg-btn active" data-practice-scope="learned">已學過＋今日新字</button>
+              <div class="config-row config-row-stack">
+                <span class="config-label">出題範圍</span>
+                <div class="segmented-group segmented-scope" role="group" aria-label="出題範圍">
+                  <button type="button" class="seg-btn active" id="btn-scope-today" data-practice-scope="today">僅今日新字 (10)</button>
+                  <button type="button" class="seg-btn" data-practice-scope="learned">已學過＋今日新字</button>
                   <button type="button" class="seg-btn" data-practice-scope="all">全部單字</button>
                 </div>
               </div>

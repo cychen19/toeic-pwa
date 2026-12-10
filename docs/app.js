@@ -13,6 +13,8 @@
 
   const AUDIO_CACHE = 'toeic-audio-v1';
   const AUDIO_CONCURRENCY = 5;
+  const LAST_SEEN_STORAGE_KEY = 'toeic_last_seen_map';
+  const PART5_COOLDOWN_MS = 10 * 60 * 1000;
   const DAY_MS = 24 * 60 * 60 * 1000;
   const FIVE_MIN_MS = 5 * 60 * 1000;
 
@@ -48,7 +50,7 @@
     dailyNewTracker: { date: '', ids: [] },
 
     // Practice configuration (persisted in IndexedDB meta)
-    practiceScope: 'learned', // 'learned' | 'all'
+    practiceScope: 'today', // 'today' | 'learned' | 'all'
     practiceCount: 10, // 10 | 15 | 20
 
     // Offline audio cache state (AUDIO_CACHE)
@@ -76,12 +78,19 @@
     prMissedItems: [],
 
     // Part 5 quiz session
-    p5Mode: 'priority', // 'priority' | 'random'
+    p5Mode: 'priority', // 'priority' | 'today' | 'random'
     p5Questions: [],
     p5Index: 0,
     p5Correct: 0,
     p5Answered: false,
     p5MissedItems: [],
+    p5LastRoundIds: new Set(),
+    p5CurrentRoundSeenIds: new Set(),
+
+    // Lightweight quiz cooldown tracker persisted in localStorage (does not touch IndexedDB SRS)
+    lastSeenMap: {},
+    prLastRoundIds: new Set(),
+    prCurrentRoundSeenIds: new Set(),
 
     // Vocab overview
     vocabCategory: '全部',
@@ -335,7 +344,20 @@
     });
   }
 
+  function normalizePracticeScope(val) {
+    if (val === 'today' || val === 'learned' || val === 'all') return val;
+    return 'today';
+  }
+
   function syncPracticeConfigUI() {
+    const todayData = getTodayNewWordsPool();
+    const todayBtn = $('btn-scope-today');
+    if (todayBtn) {
+      todayBtn.textContent = todayData.isFallback
+        ? `僅今日新字 (改複習 ${todayData.items.length})`
+        : `僅今日新字 (${todayData.items.length})`;
+    }
+
     document.querySelectorAll('[data-practice-scope]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.practiceScope === state.practiceScope);
     });
@@ -343,10 +365,14 @@
     document.querySelectorAll('[data-practice-count]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.practiceCount === countStr);
     });
-    const pool = getPracticePool();
+    const poolData = getPracticePoolData();
+    const actualCount = Math.min(state.practiceCount, poolData.items.length);
     const hint = $('practice-pool-hint');
     if (hint) {
-      hint.textContent = `可用題庫：${pool.length} 字`;
+      hint.textContent =
+        actualCount < state.practiceCount
+          ? `可用 ${poolData.items.length} 字（本輪 ${actualCount} 題）`
+          : `可用題庫：${poolData.items.length} 字`;
     }
   }
 
@@ -866,12 +892,82 @@
   // Reinforcement Practice Modes (A: EN->ZH, B: Listening, C: Collocation)
   // =========================================================================
 
-  function getPracticePool() {
-    if (state.practiceScope === 'all') {
-      return state.vocab.slice();
+  function getStartOfLocalTodayMs() {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  }
+
+  /**
+   * Fixed daily new-word pool for 「僅今日新字」:
+   * - Includes today's already-recorded new word IDs (dailyNewTracker.ids)
+   * - Automatically fills remaining quota up to dailyNewLimit in original new-word order
+   * - If all words in vocab.json were already learned before today, gracefully falls back
+   *   to words reviewed today or most recently learned words.
+   */
+  function getTodayNewWordsPool() {
+    const info = getDailyBreakdown(Date.now());
+    const tracker = ensureDailyTrackerFresh();
+    const seen = new Set();
+    const items = [];
+
+    for (const id of tracker.ids) {
+      const item = state.vocabMap[id];
+      if (item && !seen.has(item.id)) {
+        seen.add(item.id);
+        items.push(item);
+      }
     }
 
-    // Default: 'learned' => learned words + today's new quota; pad from first 10 words if < 10
+    for (const item of info.todaysNew) {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        items.push(item);
+      }
+    }
+
+    if (items.length > 0) {
+      return { items, isFallback: false, fallbackReason: '' };
+    }
+
+    // All words in vocab have been learned prior to today -> graceful fallback
+    const todayStart = getStartOfLocalTodayMs();
+    const reviewedToday = state.vocab.filter((it) => {
+      const rec = getProgressFor(it.id);
+      return rec.lastReviewedAt && rec.lastReviewedAt >= todayStart;
+    });
+
+    if (reviewedToday.length > 0) {
+      return {
+        items: reviewedToday,
+        isFallback: true,
+        fallbackReason: '所有題庫單字皆已學完！已自動退回今日已複習的單字。'
+      };
+    }
+
+    const fallbackCap = state.dailyNewLimit === 'all' ? 20 : state.dailyNewLimit;
+    const recentLearned = state.vocab
+      .slice()
+      .sort((a, b) => (getProgressFor(b.id).lastReviewedAt || 0) - (getProgressFor(a.id).lastReviewedAt || 0))
+      .slice(0, Math.min(fallbackCap, state.vocab.length));
+
+    return {
+      items: recentLearned,
+      isFallback: true,
+      fallbackReason: '所有題庫單字皆已學完！已自動退回最近學過的單字。'
+    };
+  }
+
+  function getPracticePoolData() {
+    if (state.practiceScope === 'today') {
+      return getTodayNewWordsPool();
+    }
+
+    if (state.practiceScope === 'all') {
+      return { items: state.vocab.slice(), isFallback: false, fallbackReason: '' };
+    }
+
+    // 'learned' => learned words + today's new quota; pad from first 10 words if < 10
     const info = getDailyBreakdown(Date.now());
     const seen = new Set();
     const pool = [];
@@ -892,7 +988,11 @@
       }
     }
 
-    return pool;
+    return { items: pool, isFallback: false, fallbackReason: '' };
+  }
+
+  function getPracticePool() {
+    return getPracticePoolData().items;
   }
 
   function buildWordInflectionRegex(word) {
@@ -986,14 +1086,22 @@
   }
 
   function buildWordOptions(targetItem) {
-    // Prefer same part-of-speech distractors first for better TOEIC training, then fill randomly
-    const samePos = shuffleArray(
+    // Draw 3 unique distractors from the FULL vocab.json (preferring same POS first)
+    const usedWords = new Set([targetItem.word.toLowerCase()]);
+    const distractors = [];
+    const candidates = shuffleArray(
       state.vocab.filter((c) => c.id !== targetItem.id && c.pos === targetItem.pos)
+    ).concat(
+      shuffleArray(state.vocab.filter((c) => c.id !== targetItem.id && c.pos !== targetItem.pos))
     );
-    const others = shuffleArray(
-      state.vocab.filter((c) => c.id !== targetItem.id && c.pos !== targetItem.pos)
-    );
-    const distractors = samePos.concat(others).slice(0, 3).map((c) => c.word);
+
+    for (const cand of candidates) {
+      const key = cand.word.toLowerCase();
+      if (usedWords.has(key)) continue;
+      usedWords.add(key);
+      distractors.push(cand.word);
+      if (distractors.length === 3) break;
+    }
 
     const combined = shuffleArray([
       { text: targetItem.word, isCorrect: true },
@@ -1022,25 +1130,180 @@
     }
   }
 
+  // =========================================================================
+  // Cooled-Tiered Deck Shuffle (localStorage: toeic_last_seen_map)
+  // =========================================================================
+
+  function loadLastSeenMap() {
+    try {
+      const raw = window.localStorage.getItem(LAST_SEEN_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveLastSeenMap() {
+    try {
+      window.localStorage.setItem(LAST_SEEN_STORAGE_KEY, JSON.stringify(state.lastSeenMap));
+    } catch (_) {
+      // Ignore storage quota or private mode errors gracefully
+    }
+  }
+
+  function markWordSeenInQuiz(wordId) {
+    if (!wordId) return;
+    state.lastSeenMap[wordId] = Date.now();
+    saveLastSeenMap();
+  }
+
+  /**
+   * Partition items into Unseen (Tier 0) + chronological cooldown chunks,
+   * applying Fisher-Yates shuffle inside each tier so words cycle evenly
+   * across rounds without predictable ordering.
+   */
+  function tierShuffleByCooldown(items, tierSize) {
+    const unseen = [];
+    const seen = [];
+
+    for (const item of items) {
+      const ts = Number(state.lastSeenMap[item.id]) || 0;
+      if (ts === 0) {
+        unseen.push(item);
+      } else {
+        seen.push({ item, ts });
+      }
+    }
+
+    const ordered = shuffleArray(unseen);
+
+    if (seen.length > 0) {
+      seen.sort((a, b) => a.ts - b.ts);
+      const chunk = Math.max(1, tierSize || 10);
+      for (let i = 0; i < seen.length; i += chunk) {
+        const tierItems = seen.slice(i, i + chunk).map((entry) => entry.item);
+        ordered.push(...shuffleArray(tierItems));
+      }
+    }
+
+    return ordered;
+  }
+
+  /**
+   * Ensure Q1 of the new round is not a word from avoidFirstIds when alternatives exist.
+   */
+  function applyFirstQuestionGuard(selected, avoidFirstIds) {
+    if (!avoidFirstIds || avoidFirstIds.size === 0 || selected.length <= 1) {
+      return selected;
+    }
+    if (!avoidFirstIds.has(selected[0].id)) {
+      return selected;
+    }
+    const swapIdx = selected.findIndex((it, idx) => idx > 0 && !avoidFirstIds.has(it.id));
+    if (swapIdx > 0) {
+      const copy = selected.slice();
+      [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
+      return copy;
+    }
+    return selected;
+  }
+
+  function drawCooledDeck(pool, count, avoidFirstIds) {
+    const targetCount = Math.min(count, pool.length);
+    if (targetCount <= 0) return [];
+    const ranked = tierShuffleByCooldown(pool, Math.max(targetCount, 10));
+    const drawn = shuffleArray(ranked.slice(0, targetCount));
+    return applyFirstQuestionGuard(drawn, avoidFirstIds);
+  }
+
+  function buildPart5CooldownSet(now) {
+    const recent = new Set(state.p5LastRoundIds);
+    // Also honor recent quiz appearances across page reloads within cooldown window
+    const recentEntries = Object.entries(state.lastSeenMap)
+      .filter(([, ts]) => now - Number(ts) < PART5_COOLDOWN_MS)
+      .sort((a, b) => Number(b[1]) - Number(a[1]))
+      .slice(0, 10);
+    for (const [id] of recentEntries) {
+      recent.add(id);
+    }
+    return recent;
+  }
+
+  function drawPart5PriorityDeck(pool, count, now) {
+    const targetCount = Math.min(count, pool.length);
+    if (targetCount <= 0) return [];
+
+    const recentIds = buildPart5CooldownSet(now);
+    const cooledWrong = [];
+    const cooledDue = [];
+    const cooledOther = [];
+    const recentWrong = [];
+    const recentOther = [];
+
+    for (const item of pool) {
+      const rec = getProgressFor(item.id);
+      const isWrong = (rec.wrongCount || 0) > 0;
+      const isRecent = recentIds.has(item.id);
+
+      if (isRecent) {
+        if (isWrong) recentWrong.push(item);
+        else recentOther.push(item);
+      } else if (isWrong) {
+        cooledWrong.push(item);
+      } else if (isDueToday(rec, now)) {
+        cooledDue.push(item);
+      } else {
+        cooledOther.push(item);
+      }
+    }
+
+    // Order cooled wrong words by higher wrongCount first, cooled-tier shuffled within ties
+    const wrongGroups = new Map();
+    for (const item of cooledWrong) {
+      const wc = getProgressFor(item.id).wrongCount || 1;
+      if (!wrongGroups.has(wc)) wrongGroups.set(wc, []);
+      wrongGroups.get(wc).push(item);
+    }
+    const sortedCooledWrong = [];
+    for (const wc of Array.from(wrongGroups.keys()).sort((a, b) => b - a)) {
+      sortedCooledWrong.push(...tierShuffleByCooldown(wrongGroups.get(wc), targetCount));
+    }
+
+    const ranked = [
+      ...sortedCooledWrong,
+      ...tierShuffleByCooldown(cooledDue, targetCount),
+      ...tierShuffleByCooldown(cooledOther, targetCount),
+      ...tierShuffleByCooldown(recentWrong, targetCount),
+      ...tierShuffleByCooldown(recentOther, targetCount)
+    ];
+
+    const drawn = shuffleArray(ranked.slice(0, targetCount));
+    return applyFirstQuestionGuard(drawn, recentIds);
+  }
+
   /**
    * Called synchronously inside a user click event so Mode A & Mode B can
    * immediately trigger audioPlayer.play() without iOS Safari muting it.
    */
   function startPracticeSession(mode) {
     state.prMode = mode;
-    const pool = getPracticePool();
-    const count = Math.min(state.practiceCount, pool.length);
+    if (state.prCurrentRoundSeenIds.size > 0) {
+      state.prLastRoundIds = new Set(state.prCurrentRoundSeenIds);
+      state.prCurrentRoundSeenIds = new Set();
+    }
 
-    // Lightly prioritize words with wrongCount > 0 while keeping variety
-    const ordered = pool.slice().sort((a, b) => {
-      const ra = getProgressFor(a.id);
-      const rb = getProgressFor(b.id);
-      const scoreA = (ra.wrongCount || 0) * 3 + Math.random() * 6;
-      const scoreB = (rb.wrongCount || 0) * 3 + Math.random() * 6;
-      return scoreB - scoreA;
-    });
+    const poolData = getPracticePoolData();
+    const pool = poolData.items;
 
-    const selected = shuffleArray(ordered.slice(0, count));
+    if (poolData.isFallback && poolData.fallbackReason) {
+      showToast(poolData.fallbackReason, 3200);
+    }
+
+    // Cooled-tiered Fisher-Yates deck draw: unseen & least-recently-seen first, zero repeats per round
+    const selected = drawCooledDeck(pool, state.practiceCount, state.prLastRoundIds);
+
     state.prQuestions = selected.map((item) => {
       if (mode === 'collocation') {
         const optData = buildWordOptions(item);
@@ -1089,6 +1352,8 @@
 
     const item = q.item;
     state.prAnswered = false;
+    state.prCurrentRoundSeenIds.add(item.id);
+    markWordSeenInQuiz(item.id);
 
     $('pr-quiz-card').classList.remove('hidden');
     $('pr-dock').classList.remove('hidden');
@@ -1276,19 +1541,21 @@
 
   function startPart5Session() {
     const now = Date.now();
-    const pool = state.vocab.slice();
+    if (state.p5CurrentRoundSeenIds.size > 0) {
+      state.p5LastRoundIds = new Set(state.p5CurrentRoundSeenIds);
+      state.p5CurrentRoundSeenIds = new Set();
+    }
 
-    if (state.p5Mode === 'priority') {
-      pool.sort((a, b) => {
-        const ra = getProgressFor(a.id);
-        const rb = getProgressFor(b.id);
-        const scoreA = (ra.wrongCount || 0) * 10 + (isDueToday(ra, now) ? 4 : 0) + Math.random() * 2;
-        const scoreB = (rb.wrongCount || 0) * 10 + (isDueToday(rb, now) ? 4 : 0) + Math.random() * 2;
-        return scoreB - scoreA;
-      });
-      state.p5Questions = pool.slice(0, Math.min(10, pool.length));
+    if (state.p5Mode === 'today') {
+      const todayData = getTodayNewWordsPool();
+      if (todayData.isFallback && todayData.fallbackReason) {
+        showToast(todayData.fallbackReason, 3200);
+      }
+      state.p5Questions = drawCooledDeck(todayData.items, 10, state.p5LastRoundIds);
+    } else if (state.p5Mode === 'priority') {
+      state.p5Questions = drawPart5PriorityDeck(state.vocab, 10, now);
     } else {
-      state.p5Questions = shuffleArray(pool).slice(0, Math.min(10, pool.length));
+      state.p5Questions = drawCooledDeck(state.vocab, 10, state.p5LastRoundIds);
     }
 
     state.p5Index = 0;
@@ -1296,7 +1563,12 @@
     state.p5Answered = false;
     state.p5MissedItems = [];
 
-    $('btn-p5-mode').textContent = state.p5Mode === 'priority' ? '錯題優先' : '隨機抽題';
+    const p5Labels = {
+      priority: '錯題優先',
+      today: '僅今日新字',
+      random: '隨機抽題'
+    };
+    $('btn-p5-mode').textContent = p5Labels[state.p5Mode] || '錯題優先';
     showView('part5');
     renderPart5Question();
   }
@@ -1309,6 +1581,8 @@
     }
 
     state.p5Answered = false;
+    state.p5CurrentRoundSeenIds.add(item.id);
+    markWordSeenInQuiz(item.id);
     $('p5-quiz-card').classList.remove('hidden');
     $('p5-dock').classList.remove('hidden');
     $('p5-summary').classList.add('hidden');
@@ -1689,7 +1963,7 @@
     // Practice scope & count selectors on Home
     document.querySelectorAll('[data-practice-scope]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        state.practiceScope = btn.dataset.practiceScope === 'all' ? 'all' : 'learned';
+        state.practiceScope = normalizePracticeScope(btn.dataset.practiceScope);
         ToeicDB.setMeta('practiceScope', state.practiceScope);
         syncPracticeConfigUI();
       });
@@ -1798,11 +2072,18 @@
     $('btn-pr-to-flashcard').addEventListener('click', () => startFlashcardSession(false));
     $('btn-pr-home').addEventListener('click', () => showView('home'));
 
-    // Part 5 interactions
+    // Part 5 interactions (cycles priority -> today -> random)
     $('btn-p5-mode').addEventListener('click', () => {
-      state.p5Mode = state.p5Mode === 'priority' ? 'random' : 'priority';
+      const order = ['priority', 'today', 'random'];
+      const nextIdx = (order.indexOf(state.p5Mode) + 1) % order.length;
+      state.p5Mode = order[nextIdx];
       startPart5Session();
-      showToast(state.p5Mode === 'priority' ? '已切換為：錯題與到期字優先' : '已切換為：全題庫隨機出題');
+      const toastMap = {
+        priority: '已切換為：錯題與到期字優先',
+        today: '已切換為：僅今日新字',
+        random: '已切換為：全題庫隨機出題'
+      };
+      showToast(toastMap[state.p5Mode]);
     });
 
     $('btn-p5-replay').addEventListener('click', () => {
@@ -1896,7 +2177,7 @@
       ToeicDB.getMeta('blindMode', false),
       ToeicDB.getMeta('dailyNewLimit', 10),
       ToeicDB.getMeta('dailyNewTracker', { date: getLocalDateKey(), ids: [] }),
-      ToeicDB.getMeta('practiceScope', 'learned'),
+      ToeicDB.getMeta('practiceScope', 'today'),
       ToeicDB.getMeta('practiceCount', 10),
       ToeicDB.getAllProgress(),
       ToeicDB.requestPersistence()
@@ -1907,10 +2188,11 @@
     state.dailyNewLimit = normalizeDailyLimit(savedLimit);
     state.dailyNewTracker = savedTracker;
     ensureDailyTrackerFresh();
-    state.practiceScope = savedScope === 'all' ? 'all' : 'learned';
+    state.practiceScope = normalizePracticeScope(savedScope);
     state.practiceCount = savedCount === 15 || savedCount === 20 ? savedCount : 10;
     state.progressMap = progressMap;
     state.persistStatus = persistStatus;
+    state.lastSeenMap = loadLastSeenMap();
 
     // Load TOEIC dataset via relative path
     const response = await fetch('./data/vocab.json');
